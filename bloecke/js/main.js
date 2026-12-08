@@ -99,7 +99,8 @@ async function main() {
       R.kodiere(enc, W, ++seed, steuer, arbeitet);
       N.kodiere(enc, ctx.getCurrentTexture().createView());
       device.queue.submit([enc.finish()]);
-      if (arbeitet) {
+      if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt
+      else if (arbeitet) {
         regle();
         if (modus === 'verfeinern') {
           cursor += steuer.rows;

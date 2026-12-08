@@ -11,6 +11,16 @@ export const WGSL_KINO = WGSL_AGX + /* wgsl */`
   let p = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
   return vec4<f32>(p[i], 0.0, 1.0);
 }
+// hash12: "Hash without Sine", Copyright (c) 2014 David Hoskins (MIT License).
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+// documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+// rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
+// this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS
+// PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+// HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+// ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 fn hash12(p: vec2<f32>) -> f32 { var q = fract(vec3<f32>(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
 @fragment fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
@@ -26,6 +36,7 @@ fn hash12(p: vec2<f32>) -> f32 { var q = fract(vec3<f32>(p.xyx) * 0.1031); q += 
   let g = textureSampleLevel(hdrT, smp, uv, 0.0).g + textureSampleLevel(bloomT, smp, uv, 0.0).g * b;
   let bl = textureSampleLevel(hdrT, smp, uv - cr, 0.0).b + textureSampleLevel(bloomT, smp, uv - cr, 0.0).b * b;
   var c = agx(vec3<f32>(r, g, bl));
+  c = clamp((c - vec3<f32>(0.5)) * Q[2].y + vec3<f32>(0.5), vec3<f32>(0.0), vec3<f32>(1.0));   // Kontrast (1 = aus)
   // Grading: kühle Schatten, warme Lichter (Teal/Orange, dezent)
   let l = dot(c, vec3<f32>(0.2126, 0.7152, 0.0722));
   let tone = mix(vec3<f32>(-0.06, 0.0, 0.08), vec3<f32>(0.08, 0.025, -0.06), smoothstep(0.15, 0.85, l));

@@ -29,8 +29,10 @@ Der Tiefeneindruck kommt aus echter Geometrie (Silhouette und Selbstschatten), n
 
 - **Verfahren:** Das Grundprinzip (Bildtextur verzerrt eine Kugel-Gradient-Dichte, `ColorRamp` auf „Constant“, zweites Volumen als Atmosphäre) wird in dem öffentlichen Tutorial
   *„[Blender Tutorial] Create an Epic Volumetric Gas Giant!“* von **Arghanion's Puzzlebox** gezeigt ([YouTube](https://www.youtube.com/watch?v=CrAn6j8S1gg)), das nach eigener Angabe auf Arbeiten von **Rui Huang** aufbaut. Dieses Projekt ist **nicht** von den beiden, nicht mit ihnen verbunden und nicht von ihnen geprüft.
-- **Code:** komplett neu in WGSL/JavaScript geschrieben. Es wurden keine Blender-Dateien, kein Tutorial-Material und kein Blender-Code übernommen. Einzelne Formeln (Kugel-Gradient, Kugelprojektion, Multiply-Mix) wurden gegen Blenders dokumentiertes Verhalten geprüft und selbst formuliert.
-- **AgX:** Konstanten wie in [three.js](https://github.com/mrdoob/three.js) (MIT); AgX stammt von Troy Sobotka.
+- **Code:** für dieses Projekt in WGSL/JavaScript geschrieben, außer den unten genannten Teilen. Keine Blender-Dateien, kein Tutorial-Material. Kugel-Gradient und Kugelprojektion sind Standardmathematik; beide Stellen wurden am 25.11.2026 aus der Definition neu formuliert.
+- **Fremde Teile (MIT-Lizenz, Lizenztext beim Code):**
+  - `bloecke/wgsl/agx.js`: AgX wie in [three.js](https://github.com/mrdoob/three.js), © 2010-2026 three.js authors (dort nach [Filament](https://github.com/google/filament), Apache-2.0); Kontrast-Polynom aus [Minimal AgX](https://iolite-engine.com/blog_posts/minimal_agx_implementation), © 2024 Missing Deadlines (Benjamin Wrensch). AgX stammt von Troy Sobotka.
+  - `bloecke/wgsl/kino.js`: `hash12` aus „Hash without Sine“, © 2014 David Hoskins.
 - **Entstanden mit KI-Unterstützung** (Claude, Anthropic) als Werkzeug.
 
 ## Daten

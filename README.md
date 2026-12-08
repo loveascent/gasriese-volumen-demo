@@ -28,8 +28,10 @@ The sense of depth comes from real geometry (silhouette and self-shadowing), not
 
 - **Technique:** the basic principle (an image texture distorts a spherical-gradient density, a `ColorRamp` set to "Constant", a second volume as atmosphere) is shown in the public tutorial
   *"[Blender Tutorial] Create an Epic Volumetric Gas Giant!"* by **Arghanion's Puzzlebox** ([YouTube](https://www.youtube.com/watch?v=CrAn6j8S1gg)), which, by its own account, builds on work by **Rui Huang**. This project is **not** by them, not affiliated with them and not reviewed by them.
-- **Code:** written entirely from scratch in WGSL/JavaScript. No Blender files, no tutorial material and no Blender code were copied. A few formulas (spherical gradient, sphere projection, multiply-mix) were checked against Blender's documented behaviour and re-formulated.
-- **AgX:** constants as in [three.js](https://github.com/mrdoob/three.js) (MIT); AgX was created by Troy Sobotka.
+- **Code:** written for this project in WGSL/JavaScript, except for the parts named below. No Blender files and no tutorial material. Spherical gradient and sphere projection are standard mathematics; both places were re-formulated from the definition on 25 Nov 2026.
+- **Third-party parts (MIT license, text next to the code):**
+  - `bloecke/wgsl/agx.js`: AgX as in [three.js](https://github.com/mrdoob/three.js), © 2010-2026 three.js authors (there based on [Filament](https://github.com/google/filament), Apache-2.0); contrast polynomial from [Minimal AgX](https://iolite-engine.com/blog_posts/minimal_agx_implementation), © 2024 Missing Deadlines (Benjamin Wrensch). AgX was created by Troy Sobotka.
+  - `bloecke/wgsl/kino.js`: `hash12` from "Hash without Sine", © 2014 David Hoskins.
 - **Made with AI assistance** (Claude, Anthropic) as a tool.
 - Code comments are in German.
 

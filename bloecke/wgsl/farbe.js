@@ -1,4 +1,4 @@
-// Block Farbe: HSV-Node, Image Texture mit Kugelprojektion (Blender point_map_to_sphere), Farbquelle C (Bild oder prozedural).
+// Block Farbe: HSV-Node, Bildkarte auf der Kugel (äquirektangular), Farbquelle C (Bild oder prozedural).
 export const WGSL_FARBE = /* wgsl */`
 // ---------- Farbe ----------
 fn rgb2hsv(c: vec3<f32>) -> vec3<f32> {
@@ -16,15 +16,13 @@ fn hsv2rgb(c: vec3<f32>) -> vec3<f32> {
   return c.z * mix(vec3<f32>(1.0), clamp(p - 1.0, vec3<f32>(0.0), vec3<f32>(1.0)), c.y);
 }
 
-// ---------- Node: Image Texture, Projektion „Sphere“ (Blenders point_map_to_sphere) ----------
-fn texSphere(v: vec3<f32>) -> vec3<f32> {
-  let len = length(v);
-  var u = 0.0; var w = 0.0;
-  if (len > 0.0) {
-    if (!(v.x == 0.0 && v.y == 0.0)) { u = (1.0 - atan2(v.x, v.y) / PI) / 2.0; }   // wie Blender: atan(vin.x, vin.y)
-    w = 1.0 - acos(clamp(v.z / len, -1.0, 1.0)) / PI;
-  }
-  return textureSampleLevel(tex, smp, vec2<f32>(u, 1.0 - w), 0.0).rgb;
+// ---------- Bildkarte auf der Kugel (Äquirektangular, z oben) ----------
+// Kugelkoordinaten: u = Länge als Anteil des Vollkreises (Bildmitte = +y), v = Abstand vom Nordpol als Anteil von π.
+fn texSphere(p: vec3<f32>) -> vec3<f32> {
+  let n = p / max(length(p), 1e-12);
+  let laenge = select(atan2(n.x, n.y), 0.0, abs(n.x) + abs(n.y) == 0.0);   // an den Polen ist die Länge frei
+  let polabstand = acos(clamp(n.z, -1.0, 1.0));
+  return textureSampleLevel(tex, smp, vec2<f32>(0.5 - laenge / (2.0 * PI), polabstand / PI), 0.0).rgb;
 }
 
 // Farbe C an der Stelle pn (Objektkoordinaten, Würfel = −1…1)

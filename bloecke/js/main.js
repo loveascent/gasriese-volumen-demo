@@ -42,7 +42,8 @@ async function main() {
     const m = await import('../kern/arghkern.js');
     const k = new m.ArghKern(device, 16, 16); const a = k.app, S = a.S;
     S.look = q === 2 ? 'particles' : 'dye'; S.eddyStrength = q === 2 ? 1 : 1.5;   // Werte je Darstellung wie reaktion.ts (EDDY_BY_LOOK)
-    S.preset = 'Jupiter'; a.applyPreset(); S.dyeRes = W.dyeRes; S.velRes = W.velRes; a.allocParticles(); a.needsDye = true;
+    if (W.dyeRes !== 768) S.dyeRes = W.dyeRes; if (W.velRes !== 128) S.velRes = W.velRes;   // vor dem Preset, sonst bleibt der Farbstoff leer (Einheitsbrei)
+    S.preset = 'Jupiter'; a.applyPreset(); if (W.dyeRes !== 768) a.allocDye(); if (W.velRes !== 128) a.allocVel(); a.allocParticles(); a.needsDye = true;
     kern = k; kernLaedt = false;
   }
   if (innerWidth < 720) { W.skala = 0.6; }   // Handy: weniger Pixel (v3: Licht-Karte 1024×512)

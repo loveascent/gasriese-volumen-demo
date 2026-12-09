@@ -4,7 +4,7 @@
   "datum": "09.12.2026",
   "name": "v1 bleibt Standard, Simulation live, v3 als Versuch",
   "pfad": "",
-  "hinweis": "Standard ist wieder v1 (Original-Rechenweg). Neu: Farbquelle wahlweise Foto, Flüssigkeit oder Partikel (Rechenkern der Live-Seite, Rechentakt, Schritt verteilen); Endsamples 64; Prozedural-Modus aus dem Menü. v3 Licht-Cache ist nur ein wählbarer Versuch: gemessen weicher und flacher als v1 (Abweichung zum Original 8,4 statt 5,8), deshalb nicht Standard. Der fehlerhafte Verlauf-Cache aus 2.1 ist entfernt. Neue Regler: Auflösung bis 4× (Pixel stehen in der Statuszeile), Max. Strahlschritte (Gitterdetail), Schattenstrahl-Schritte, v3-Licht-Karte 512–4096, Simulation: Farbstoff-Gitter 256²–2048² und Geschwindigkeits-Gitter 64²–256²."
+  "hinweis": "Standard ist wieder v1 (Original-Rechenweg). Neu: Farbquelle wahlweise Foto, Flüssigkeit oder Partikel (Rechenkern der Live-Seite, Rechentakt, Schritt verteilen); Endsamples 64; Prozedural-Modus aus dem Menü. v3 Licht-Cache ist nur ein wählbarer Versuch: gemessen weicher und flacher als v1 (Abweichung zum Original 8,4 statt 5,8), deshalb nicht Standard. Der fehlerhafte Verlauf-Cache aus 2.1 ist entfernt. Neue Regler: Auflösung bis 4× (Pixel stehen in der Statuszeile), Max. Strahlschritte (Gitterdetail), Schattenstrahl-Schritte, v3-Licht-Karte 512–4096, Simulation: Farbstoff-Gitter 256²–2048² und Geschwindigkeits-Gitter 64²–256². Fehler behoben: Simulation als Farbquelle zeigte nach dem Gitter-Einbau nur einen einfarbigen Ball (Einheitsbrei)."
  },
  {
   "id": "2.1",

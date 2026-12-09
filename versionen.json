@@ -1,10 +1,31 @@
 [
  {
+  "id": "3.3",
+  "datum": "09.12.2026",
+  "name": "Live-Drehen, Sim-Optionen",
+  "pfad": "",
+  "hinweis": "Live-Simulation läuft beim Drehen weiter (kein Neustart bei 64 Samples). Aus dem Rechenkern geholt: Grafikstufe (Gitter + Partikel), Partikelanzahl, Zwischenwerte schätzen, Farbpflege seltener, Cache Bindungsgruppen. Regler der v3-Licht-Karte aus dem Menü entfernt."
+ },
+ {
+  "id": "3.2",
+  "datum": "09.12.2026",
+  "name": "Fix einfarbiger Ball",
+  "pfad": "versionen/3.2/",
+  "hinweis": "Fehler aus 3.1 behoben: Simulation zeigte nur einen einfarbigen Ball (Gitter wurde falsch gesetzt). Das war kurz online."
+ },
+ {
+  "id": "3.1",
+  "datum": "09.12.2026",
+  "name": "Neue Regler (Fehler: einfarbiger Ball)",
+  "pfad": "versionen/3.1/",
+  "hinweis": "Neu: Auflösung bis 4×, Max. Strahlschritte, Schattenstrahl-Schritte, v3-Licht-Karte 512–4096, Simulation Farbstoff-/Geschwindigkeits-Gitter. Fehler: mit Simulation nur ein einfarbiger Ball. Zum Vergleich aufbewahrt."
+ },
+ {
   "id": "3.0",
   "datum": "09.12.2026",
-  "name": "v1 bleibt Standard, Simulation live, v3 als Versuch",
-  "pfad": "",
-  "hinweis": "Standard ist wieder v1 (Original-Rechenweg). Neu: Farbquelle wahlweise Foto, Flüssigkeit oder Partikel (Rechenkern der Live-Seite, Rechentakt, Schritt verteilen); Endsamples 64; Prozedural-Modus aus dem Menü. v3 Licht-Cache ist nur ein wählbarer Versuch: gemessen weicher und flacher als v1 (Abweichung zum Original 8,4 statt 5,8), deshalb nicht Standard. Der fehlerhafte Verlauf-Cache aus 2.1 ist entfernt. Neue Regler: Auflösung bis 4× (Pixel stehen in der Statuszeile), Max. Strahlschritte (Gitterdetail), Schattenstrahl-Schritte, v3-Licht-Karte 512–4096, Simulation: Farbstoff-Gitter 256²–2048² und Geschwindigkeits-Gitter 64²–256². Fehler behoben: Simulation als Farbquelle zeigte nach dem Gitter-Einbau nur einen einfarbigen Ball (Einheitsbrei). Danach: Live-Simulation läuft beim Drehen weiter (kein Neustart bei 64 Samples); aus dem Rechenkern geholt: Grafikstufe (Gitter + Partikel), Partikelanzahl, Zwischenwerte schätzen, Farbpflege seltener, Cache Bindungsgruppen; Regler für die v3-Licht-Karte entfernt."
+  "name": "v1 Standard, Simulation live, v3 Versuch",
+  "pfad": "versionen/3.0/",
+  "hinweis": "Standard ist v1 (Original-Rechenweg). Farbquelle Foto, Flüssigkeit oder Partikel (Rechenkern der Live-Seite, Rechentakt, Schritt verteilen); Endsamples 64; Prozedural-Modus aus dem Menü; v3 Licht-Cache nur als Versuch (weicher als v1). Das ist der Stand, den du als „okay“ bezeichnet hast."
  },
  {
   "id": "2.1",

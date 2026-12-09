@@ -35,6 +35,16 @@ async function main() {
   }
 
   const W = neuW();
+  // ---- Simulation als Farbquelle (Rechenkern der Live-Seite, bloecke/kern/arghkern.js: gebaut aus procedural-planets src/gas/arghkern.ts) ----
+  let kern = null, kernLaedt = false, kernBereit = false, kernQuelle = 0;
+  async function kernStarten(q) {
+    kernLaedt = true; kernBereit = false; kernQuelle = q;
+    const m = await import('../kern/arghkern.js');
+    const k = new m.ArghKern(device, 16, 16); const a = k.app, S = a.S;
+    S.look = q === 2 ? 'particles' : 'dye'; S.eddyStrength = q === 2 ? 1 : 1.5;   // Werte je Darstellung wie reaktion.ts (EDDY_BY_LOOK)
+    S.preset = 'Jupiter'; a.applyPreset(); a.allocParticles(); a.needsDye = true;
+    kern = k; kernLaedt = false;
+  }
   if (innerWidth < 720) { W.skala = 0.6; W.verfahren = 2; }   // Handy: v2 (ausgerechnet) und weniger Pixel
   let texInfo = '', rw = 0, rh = 0;
   // Zustand der Schleife
@@ -94,6 +104,18 @@ async function main() {
   function bild() {
     const jetzt = performance.now(), dt = jetzt - tLetzt; tLetzt = jetzt;
     if (dt < 250 && !document.hidden) ema = ema * 0.88 + dt * 0.12;
+    let simAn = false;
+    if (W.quelle > 0) {
+      if ((!kern || kernQuelle !== W.quelle) && !kernLaedt) kernStarten(W.quelle);
+      else if (kern && kernQuelle === W.quelle) {
+        kern.app.S.fxSimRate = String(W.takt); kern.app.S.fxSimSplit = !!W.verteilen;
+        if (kernBereit || kern.vorrechnen(8)) {
+          kernBereit = true; simAn = true;
+          R.setzeSim(kern.schritt(Math.min(dt, 100) / 1000).cube);
+          fertig = false; if (modus !== 'verfeinern') { modus = 'verfeinern'; sweep = 1; cursor = 0; } sweep = Math.max(sweep, 1);
+        }
+      }
+    } else if (kern) { kern = null; kernBereit = false; R.setzeSim(null); aendere(); }
     if (modus === 'vorschau' && jetzt - letzteAenderung > RUHE_MS) { modus = 'verfeinern'; sweep = 0; cursor = 0; }
     const arbeitet = !fertig;
     if (arbeitet || postDirty) {
@@ -101,7 +123,7 @@ async function main() {
       const b = BLOCK[stufe];
       let steuer;
       if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
-      else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp };
+      else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? 1 - 1 / W.ema : 1 };
       const enc = device.createCommandEncoder();
       R.kodiere(enc, W, ++seed, steuer, arbeitet, reprojNext); reprojNext = false;
       N.kodiere(enc, ctx.getCurrentTexture().createView());
@@ -117,7 +139,7 @@ async function main() {
       postDirty = false;
     }
     const pct = Math.min(100, Math.round(((sweep + cursor / rh) * W.spp / W.maxS) * 100));
-    const was = modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
+    const was = W.quelle > 0 ? (simAn ? `live · ${['', 'Flüssigkeit', 'Partikel'][W.quelle]}` : 'Simulation: Vorrechnen …') : modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
     st.textContent = `${gpuName} · ${rw}×${rh} · ${was} · ${ema.toFixed(0)} ms · ${tr('st_samples', 'Samples')} ${Math.min(sweep * W.spp, W.maxS)}/${W.maxS} · ${texInfo}` + (maybeIgpu && ema > 30 ? ' · ' + tr('st_gpu', 'Tipp: läuft vermutlich auf der integrierten Grafik – Chrome in den Windows-Grafikeinstellungen auf „Hohe Leistung“ stellen') : '');
     requestAnimationFrame(bild);
   }

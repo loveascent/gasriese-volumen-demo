@@ -40,6 +40,6 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   var rng = pcg(gid.x + y * W + u32(P[0].z) * 9781u + 1u);
   let sum = schaetze(vec2<f32>(f32(gid.x), f32(y)), 1.0, spp, &rng);
   let i = y * W + gid.x;
-  if (modus == 1u) { acc[i] = vec4<f32>(sum, f32(spp)); } else { acc[i] += vec4<f32>(sum, f32(spp)); }
+  if (modus == 1u) { acc[i] = vec4<f32>(sum, f32(spp)); } else { acc[i] = acc[i] * P[13].x + vec4<f32>(sum, f32(spp)); }
 }
 `;

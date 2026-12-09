@@ -45,6 +45,11 @@
   <p class="s" data-t="intro" data-html>Tech-Demo: Eigenimplementierung eines in einem öffentlichen Blender-Tutorial gezeigten Verfahrens (siehe README). Keine Simulation: Textur → Dichtefeld → Volumen-Rendering, plus Kino-Nachbearbeitung. Ziehen = drehen, Rad = Zoom, H = Bedienfeld ein/aus. Code in Blöcken: <code>bloecke/</code>.</p>
 
   <div class="z"><span class="n">Verfahren</span><select id="verfahren"><option value="1">v1 Original · Monte-Carlo-Raytracing</option><option value="2">v2 schnell · ausgerechnet (Handy, Versuch) · 08.12.</option></select></div>
+  <details open><summary>Simulation (Rechenkern der Live-Seite)</summary>
+    <div class="z"><span class="n">Farbquelle</span><select id="quelle"><option value="0">Foto (Standbild)</option><option value="1">Flüssigkeit · Stable Fluids (live)</option><option value="2">Partikel (live)</option></select></div>
+    <div class="z"><span class="n">Rechentakt</span><select id="takt"><option value="60">60 / s</option><option value="30">30 / s</option><option value="20">20 / s</option></select></div>
+    <div class="z"><span class="n">Schritt auf Bilder verteilen</span><select id="verteilen"><option value="0">aus</option><option value="1">an</option></select></div>
+  </details>
   <details open><summary data-t="sm_farbe">Farbquelle (Image Texture)</summary>
     <div class="z"><span class="n" data-t="l_karte">Karte</span><select id="karte"></select></div>
     <div class="z"><span class="n" data-t="l_modus">Modus</span>

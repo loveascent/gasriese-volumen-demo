@@ -6,26 +6,27 @@ import { WGSL_RAUSCHEN } from '../wgsl/rauschen.js';
 import { WGSL_FARBE } from '../wgsl/farbe.js';
 import { WGSL_MEDIUM } from '../wgsl/medium.js';
 import { WGSL_LICHT } from '../wgsl/licht.js';
+import { WGSL_SATURN } from '../wgsl/saturn.js';
 import { WGSL_RECHNEN_KERN } from '../wgsl/rechnen.js';
 import { WGSL_HDR } from '../wgsl/hdr.js';
 import { WGSL_SCHNELL_KERN } from '../wgsl/schnell.js';
 import { WGSL_CACHE_KERN } from '../wgsl/cache.js';
 import { schreibeP, schreibeQ } from './parameter.js';
 
-export const RECHEN_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_RECHNEN_KERN].join('\n');
-export const SCHNELL_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SCHNELL_KERN].join('\n');
+export const RECHEN_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_RECHNEN_KERN].join('\n');
+export const SCHNELL_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_SCHNELL_KERN].join('\n');
 // Simulation als Farbquelle: dieselben Shader, nur die Foto-Karte (texture_2d, Kugelprojektion) durch die Würfelkarte des Farbstoffs ersetzt.
 // Richtung Demo → Würfelkarte der Live-Seite: (y, z, x) (Demo z oben, Live-Seite y oben; Zuordnung aus procedural-planets src/gas/original/farbe.ts übernommen).
 const zuSim = (code) => code
   .replace('var tex: texture_2d<f32>;', 'var tex: texture_cube<f32>;')
   .replace(/fn texSphere\([\s\S]*?\n\}\n/, 'fn texSphere(p: vec3<f32>) -> vec3<f32> { let n = p / max(length(p), 1e-12); return textureSampleLevel(tex, smp, vec3<f32>(n.y, n.z, n.x), 0.0).rgb; }\n');
-export const CACHE_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_CACHE_KERN].join('\n');
+export const CACHE_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_CACHE_KERN].join('\n');
 export const HDR_CODE = [WGSL_P, WGSL_Q, WGSL_HDR].join('\n');
 
 export class Renderer {
   constructor(device) {
     this.device = device;
-    this.p = device.createBuffer({ size: 15 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.p = device.createBuffer({ size: 17 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.q = device.createBuffer({ size: 4 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.smp = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     this.module = [device.createShaderModule({ code: RECHEN_CODE }), device.createShaderModule({ code: HDR_CODE }), device.createShaderModule({ code: SCHNELL_CODE })];

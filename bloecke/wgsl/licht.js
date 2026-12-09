@@ -13,9 +13,10 @@ fn sunTau(p: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) -> f32 {
   let Rb = boundR();
   let b = dot(p, sun); let c = dot(p, p) - Rb * Rb;
   let te = -b + sqrt(max(b * b - c, 0.0));
-  if (te <= 0.0) { return 0.0; }
+  let rt = ringSunTau(p, sun);   // Saturn-Ringe (0 wenn aus)
+  if (te <= 0.0) { return rt; }
   let hs = max(P[7].w * 2.0, te / (0.5 * P[14].x));
-  var t = rnd(rng) * hs; var tau = 0.0;
+  var t = rnd(rng) * hs; var tau = rt;
   for (var i = 0; i < i32(P[14].x); i++) {
     if (t >= te) { break; }
     tau += medium(p + sun * t).st * hs;

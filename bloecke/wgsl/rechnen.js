@@ -11,7 +11,8 @@ fn schaetze(pix: vec2<f32>, skala: f32, spp: u32, rng: ptr<function, u32>) -> ve
     let jit = vec2<f32>(rnd(rng), rnd(rng));
     let ndc = ((pix + jit * skala) / vec2<f32>(P[0].x, P[0].y) * 2.0 - 1.0) * vec2<f32>(1.0, -1.0);
     let rdW = normalize(P[4].xyz + (P[2].xyz * (ndc.x * aspect) + P[3].xyz * ndc.y) * P[1].w);
-    sum += trace(ro, toObj(rdW), sun, rng);
+    let rdO = toObj(rdW);
+    sum += saturnKomposit(ro, rdO, sun, rng, trace(ro, rdO, sun, rng));
   }
   return sum;
 }

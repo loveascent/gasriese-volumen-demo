@@ -16,7 +16,7 @@ export function baueOberflaeche(W, an) {
   KARTEN.forEach((k, i) => ks.add(new Option(k.name, i)));
   const sync = () => {
     document.querySelectorAll('input[data-k]').forEach((e) => { const sp = SPEC.find((s) => s[2] === e.dataset.k); e.value = W[e.dataset.k]; e.nextElementSibling.textContent = (+W[e.dataset.k]).toFixed(stellen(sp)) + sp[7]; });
-    for (const id of ['modus', 'zentriert', 'rampe', 'karte', 'verfahren', 'quelle', 'takt', 'verteilen', 'dyeRes', 'velRes', 'partikel', 'zwischen', 'pflege', 'bindung', 'stufe']) document.getElementById(id).value = W[id];
+    for (const id of ['modus', 'zentriert', 'rampe', 'karte', 'verfahren', 'quelle', 'takt', 'verteilen', 'dyeRes', 'velRes', 'partikel', 'zwischen', 'pflege', 'bindung', 'stufe', 'ringe', 'monde']) document.getElementById(id).value = W[id];
   };
   sync();
   document.getElementById('pan').addEventListener('input', (e) => {
@@ -26,7 +26,7 @@ export function baueOberflaeche(W, an) {
     if (k === 'skala') an.groesse();
     an.aendert(IST_POST.has(k) ? 'post' : 'neu');
   });
-  for (const id of ['modus', 'zentriert', 'rampe', 'verfahren', 'quelle', 'takt', 'verteilen', 'dyeRes', 'velRes', 'partikel', 'zwischen', 'pflege', 'bindung', 'stufe']) {
+  for (const id of ['modus', 'zentriert', 'rampe', 'verfahren', 'quelle', 'takt', 'verteilen', 'dyeRes', 'velRes', 'partikel', 'zwischen', 'pflege', 'bindung', 'stufe', 'ringe', 'monde']) {
     document.getElementById(id).onchange = (e) => {
       W[id] = +e.target.value;
       if (id === 'stufe' && W.stufe > 0) { const [d, v, p] = STUFEN[W.stufe]; Object.assign(W, { dyeRes: d, velRes: v, partikel: p }); sync(); }

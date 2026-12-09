@@ -21,9 +21,15 @@ export const SPEC = [
   ['g_licht', 'Sonne Azimut', 'sunAz', 0, 360, 1, 108, '°'],
   ['g_licht', 'Sonne Höhe', 'sunEl', -90, 90, 1, 40, '°'],
   ['g_licht', 'Belichtung', 'expo', 0.1, 8, 0.05, 1.3, '', 'post'],
-  ['g_licht', 'Kamera Entfernung', 'dist', 80, 600, 1, 364, ''],
+  ['g_licht', 'Kamera Entfernung', 'dist', 80, 3000, 1, 364, ''],
   ['g_licht', 'Bildwinkel', 'fov', 5, 90, 1, 15, '°'],
   ['g_licht', 'Schrittweite (Szenen-Einh.)', 'schritt', 0.05, 2, 0.01, 0.49, ''],
+  ['g_saturn', 'Ringdicke (halbe, Szene)', 'ringH', 0.05, 3, 0.05, 0.5, ''],
+  ['g_saturn', 'Ring-Dichte (× τ)', 'ringTau', 0.2, 3, 0.05, 1, ''],
+  ['g_saturn', 'Ring-Helligkeit (×)', 'ringHell', 0.2, 4, 0.05, 1.6, ''],
+  ['g_saturn', 'Ring-Flauschigkeit (Rauschfrequenz)', 'flausch', 0.05, 1.5, 0.05, 0.4, ''],
+  ['g_saturn', 'Tag (0 = 01.01.2000, Mondphasen)', 'tag', 0, 400, 0.1, 0, ''],
+  ['g_saturn', 'Mondgröße (× real)', 'mondSkala', 1, 50, 1, 1, ''],
   ['g_licht', 'Samples pro Bild', 'spp', 1, 8, 1, 1, ''],
   ['g_licht', 'Samples beim Drehen (Vorschau)', 'sppV', 1, 16, 1, 1, ''],
   ['g_licht', 'Samples pro Bild (live, ganzes Bild)', 'sppLive', 1, 64, 1, 4, ''],
@@ -45,7 +51,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, cacheB: 2048, dyeRes: 768, velRes: 128, partikel: 1048576, zwischen: 0, pflege: 1, bindung: 0, stufe: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, ringe: 0, monde: 0, cacheB: 2048, dyeRes: 768, velRes: 128, partikel: 1048576, zwischen: 0, pflege: 1, bindung: 0, stufe: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 
@@ -67,7 +73,7 @@ export function schreibeP(W, rw, rh, seed, st) {
   const az = W.sunAz * Math.PI / 180, el = W.sunEl * Math.PI / 180;
   const sun = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
   const asp = rw / rh, tf = Math.tan(W.fov * Math.PI / 360) * (asp < 1 ? 1 / asp : 1);   // Hochformat: Bildwinkel gilt für die schmale Seite, Planet wird nicht abgeschnitten
-  const u = new Float32Array(60);
+  const u = new Float32Array(68);
   u.set([rw, rh, seed, st.spp], 0);
   u.set([...pos, tf], 4);
   u.set([...right, W.modus], 8);
@@ -83,6 +89,8 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([st.modus, st.row0, st.rows, st.block], 48);
   u.set([st.keep ?? 1, st.cw ?? 0, st.ch ?? 0, 0], 52);
   u.set([W.schattenS, 0, 0, 0], 56);
+  u.set([W.ringe, W.monde, W.ringH, W.ringTau], 60);
+  u.set([W.tag, W.mondSkala, W.flausch, W.ringHell], 64);
   return u;
 }
 // Kino-Uniform Q (4 vec4)

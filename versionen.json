@@ -1,9 +1,16 @@
 [
  {
+  "id": "4.0",
+  "datum": "09.12.2026",
+  "name": "Saturn: Ringe & Monde aus Code",
+  "pfad": "",
+  "hinweis": "Neu (Menü „Saturn“, standardmäßig aus, v1 unverändert): Ringe als dünne Volumen-Scheibe mit Rausch-Flauschigkeit, Ringgrenzen/τ/Albedo aus dem NASA-Ringdatenblatt (C, B, Cassini-Teilung, A, Encke- und Keeler-Spalt, F-Ring), Planetenschatten auf den Ringen, Ringschatten auf dem Planeten; sieben große Monde (Mimas bis Iapetus) mit Radius und Albedo (NASA-Satellitendatenblatt) auf Bahnen nach NASA/JPL-Elementen (kreisförmig, Äquatorebene, Phase über „Tag“). Kamera-Entfernung bis 3000. Nur in v1. Gestaltung statt Quelle: B-Ring-Verlauf, Feinstreifen, Farbtöne, Spaltbreiten. Der Planet bleibt die gewählte Karte (Jupiter), keine Saturn-Textur."
+ },
+ {
   "id": "3.5",
   "datum": "09.12.2026",
   "name": "Live: Samples pro Bild einstellbar",
-  "pfad": "",
+  "pfad": "versionen/3.5/",
   "hinweis": "Live-Simulation (v1) rechnet jetzt jedes Bild ganz, mit Regler „Samples pro Bild (live)“ 1–64 (Standard 4) und „Mittelung live“ (1 = nur das aktuelle Bild). Gemessen auf der 5080: 4 Samples ≈ 61 Bilder/s, 64 Samples ≈ 4,5 Bilder/s. Neu: Regler „Samples beim Drehen (Vorschau)“ 1–16 gegen das Pixelrauschen beim schnellen Drehen."
  },
  {

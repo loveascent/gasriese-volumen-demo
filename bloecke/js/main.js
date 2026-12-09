@@ -52,13 +52,8 @@ async function main() {
   let letzteAenderung = performance.now(), ema = 16.7, tLetzt = performance.now(), nr = 0, sperreBis = 0, letzteSteigerung = -1e9, gut = 0;
   R.setzeKarte(platzhalter(device));
 
-  let reprojNext = false, mitVerlauf = false;
-  // art = 'kamera': Verlauf des vorigen Bildes mitnehmen (Reprojektion) und weiter verfeinern, statt von vorn zu beginnen
-  const aendere = (art) => {
-    letzteAenderung = performance.now(); fertig = false;
-    if (art === 'kamera' && W.verfahren === 1 && R.histOk) { modus = 'verfeinern'; sweep = 1; reprojNext = true; mitVerlauf = true; return; }
-    modus = 'vorschau'; sweep = 0; cursor = 0;
-  };
+  
+  const aendere = () => { modus = 'vorschau'; sweep = 0; cursor = 0; fertig = false; letzteAenderung = performance.now(); };
   async function karte(quelle, name) {
     try { const k = await ladeKarte(device, quelle, name); R.setzeKarte(k.tex); texInfo = k.info; }
     catch (e) { texInfo = 'Bild-Fehler: ' + e.message; }
@@ -73,7 +68,7 @@ async function main() {
     R.groesse(w, h); N.groesse(w, h); rows = Math.max(8, Math.floor(h / 8)); aendere();
   }
   const ui = baueOberflaeche(W, {
-    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(art); },
+    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(); },
     karte: (i) => karte(KARTEN[i].url, KARTEN[i].name),
     datei: (f) => karte(f, f.name),
     groesse,
@@ -116,8 +111,6 @@ async function main() {
         }
       }
     } else if (kern) { kern = null; kernBereit = false; R.setzeSim(null); aendere(); }
-    // Kamera steht still: der mitgenommene Verlauf (nur für die Anzeige beim Ziehen) wird verworfen, sonst bliebe sein Gewicht und seine Fehler im Endbild
-    if (mitVerlauf && jetzt - letzteAenderung > RUHE_MS) { mitVerlauf = false; modus = 'verfeinern'; sweep = 0; cursor = 0; fertig = false; }
     if (modus === 'vorschau' && jetzt - letzteAenderung > RUHE_MS) { modus = 'verfeinern'; sweep = 0; cursor = 0; }
     const arbeitet = !fertig;
     if (arbeitet || postDirty) {
@@ -127,7 +120,7 @@ async function main() {
       if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
       else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? 1 - 1 / W.ema : 1 };
       const enc = device.createCommandEncoder();
-      R.kodiere(enc, W, ++seed, steuer, arbeitet, reprojNext); reprojNext = false;
+      R.kodiere(enc, W, ++seed, steuer, arbeitet);
       N.kodiere(enc, ctx.getCurrentTexture().createView());
       device.queue.submit([enc.finish()]);
       if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt

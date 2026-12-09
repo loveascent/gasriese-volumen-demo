@@ -1,9 +1,16 @@
 [
  {
+  "id": "4.3",
+  "datum": "09.12.2026",
+  "name": "Kamera wie auf dem Foto, lebendigere Farben, dunklere Milchstraße",
+  "pfad": "",
+  "hinweis": "Schnelle Korrektur nach 4.2: Kamera näher und weitwinkliger wie auf deinem Live-Seiten-Foto (Ringe laufen vorn quer vor dem Planeten), Sättigung 1,15 → 1,5 und Atmosphärendichte 0,021 → 0,012 für lebendigere Jupiter-Farben, Milchstraße auf 0,7 gedimmt und gedreht, damit sie dem Planeten nicht die Show stiehlt. Nur Standardwerte geändert, keine Rechenkonstanten."
+ },
+ {
   "id": "4.2",
   "datum": "09.12.2026",
   "name": "Milchstraße und Ringe von der Live-Seite",
-  "pfad": "",
+  "pfad": "versionen/4.2/",
   "hinweis": "Hintergrund: Der Himmel der Live-Seite (Milchstraße mit Staubbahnen und roten Gaswolken, Sterne; Quelltext aus procedural-planets src/sky unverändert übernommen) steht jetzt hinter dem Planeten, fest im Raum; Regler Helligkeit, Drehen, Kippen, Sterne. Ringe: Dichteprofil, Cassini-Lücke, Ringfäden und Farbe #d8c7a4 (innen 1,24 · außen 2,27 Planetenradien) 1:1 aus der Live-Seite (src/gas/shader/ringe.ts), nur als dünnes flauschiges Volumen dargestellt; dichtere Stellen heller, Ringdicke 0,15. Die eigenen Ringfarben/Lücken aus 4.0/4.1 sind entfernt. Himmel und Ringe nur in v1."
  },
  {

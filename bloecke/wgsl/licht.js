@@ -8,21 +8,21 @@ fn boundR() -> f32 {
   return min(1.7321 * R, R * rmax);
 }
 
-// Transmittanz zur Sonne: exp(−∫σ_t ds) entlang der Sonnenrichtung (Cycles: Schattenstrahl)
-fn sunT(p: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) -> f32 {
+// Optische Tiefe zur Sonne τ = ∫σ_t ds (Transmittanz = exp(−τ)) entlang der Sonnenrichtung (Cycles: Schattenstrahl)
+fn sunTau(p: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) -> f32 {
   let Rb = boundR();
   let b = dot(p, sun); let c = dot(p, p) - Rb * Rb;
   let te = -b + sqrt(max(b * b - c, 0.0));
-  if (te <= 0.0) { return 1.0; }
+  if (te <= 0.0) { return 0.0; }
   let hs = max(P[7].w * 2.0, te / 32.0);
   var t = rnd(rng) * hs; var tau = 0.0;
   for (var i = 0; i < 64; i++) {
     if (t >= te) { break; }
     tau += medium(p + sun * t).st * hs;
-    if (tau > 12.0) { return 0.0; }
+    if (tau > 12.0) { return 12.0; }
     t += hs;
   }
-  return exp(-tau);
+  return tau;
 }
 
 fn hg(cosT: f32, g: f32) -> f32 {                                       // Henyey-Greenstein, Principled Volume „Anisotropy“
@@ -41,14 +41,20 @@ fn trace(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) 
   let h = max(P[7].w, (t1 - t0) / P[9].w);
   var t = t0 + rnd(rng) * h;
   var T = 1.0; var L = vec3<f32>(0.0);
-  let ph = hg(dot(-sun, rd), P[8].w) * P[5].w;
+  let cosS = dot(-sun, rd);
+  let okt = i32(P[11].y);
   for (var i = 0; i < 4096; i++) {
     if (t >= t1) { break; }
     let p = ro + rd * t;
     let m = medium(p);
     if (m.st > 0.0) {
       let a = exp(-m.st * h);
-      L += T * (1.0 - a) / m.st * m.ss * (ph * sunT(p, sun, rng));
+      // Mehrfachstreuung nach Wrenninge u. a. 2013 („Art-directable Multiple Volumetric Scattering“): Summe aus Oktaven mit a^i, b^i, c^i
+      // (Streuanteil, Extinktion, Anisotropie je Oktave), a = b = c = 0,5 als Vorgabe. okt = 1 ist exakt die Einfachstreuung der Demo.
+      let tau = sunTau(p, sun, rng);
+      var ls = 0.0; var oa = 1.0; var ob = 1.0; var oc = 1.0;
+      for (var o = 0; o < okt; o++) { ls += oa * hg(cosS, P[8].w * oc) * exp(-ob * tau); oa *= 0.5; ob *= 0.5; oc *= 0.5; }
+      L += T * (1.0 - a) / m.st * m.ss * (ls * P[5].w);
       T *= a;
       if (T < 0.003) { break; }
     }

@@ -35,13 +35,20 @@ async function main() {
   }
 
   const W = neuW();
+  if (innerWidth < 720) { W.skala = 0.6; W.verfahren = 2; }   // Handy: v2 (ausgerechnet) und weniger Pixel
   let texInfo = '', rw = 0, rh = 0;
   // Zustand der Schleife
   let modus = 'vorschau', stufe = 3, rows = 64, sweep = 0, cursor = 0, seed = 0, fertig = false, postDirty = true;
   let letzteAenderung = performance.now(), ema = 16.7, tLetzt = performance.now(), nr = 0, sperreBis = 0, letzteSteigerung = -1e9, gut = 0;
   R.setzeKarte(platzhalter(device));
 
-  const aendere = () => { modus = 'vorschau'; sweep = 0; cursor = 0; fertig = false; letzteAenderung = performance.now(); };
+  let reprojNext = false;
+  // art = 'kamera': Verlauf des vorigen Bildes mitnehmen (Reprojektion) und weiter verfeinern, statt von vorn zu beginnen
+  const aendere = (art) => {
+    letzteAenderung = performance.now(); fertig = false;
+    if (art === 'kamera' && W.verfahren === 1 && R.histOk) { modus = 'verfeinern'; sweep = 1; reprojNext = true; return; }
+    modus = 'vorschau'; sweep = 0; cursor = 0;
+  };
   async function karte(quelle, name) {
     try { const k = await ladeKarte(device, quelle, name); R.setzeKarte(k.tex); texInfo = k.info; }
     catch (e) { texInfo = 'Bild-Fehler: ' + e.message; }
@@ -56,7 +63,7 @@ async function main() {
     R.groesse(w, h); N.groesse(w, h); rows = Math.max(8, Math.floor(h / 8)); aendere();
   }
   const ui = baueOberflaeche(W, {
-    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(); },
+    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(art); },
     karte: (i) => karte(KARTEN[i].url, KARTEN[i].name),
     datei: (f) => karte(f, f.name),
     groesse,
@@ -96,7 +103,7 @@ async function main() {
       if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
       else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp };
       const enc = device.createCommandEncoder();
-      R.kodiere(enc, W, ++seed, steuer, arbeitet);
+      R.kodiere(enc, W, ++seed, steuer, arbeitet, reprojNext); reprojNext = false;
       N.kodiere(enc, ctx.getCurrentTexture().createView());
       device.queue.submit([enc.finish()]);
       if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt

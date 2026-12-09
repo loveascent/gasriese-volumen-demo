@@ -12,6 +12,7 @@ export const SPEC = [
   ['g_volumen', 'Dichte Planet', 'dichte', 0.05, 20, 0.05, 1, ''],
   ['g_volumen', 'Anisotropie g (HG)', 'aniso', -0.9, 0.9, 0.01, 0, ''],
   ['g_atm', 'Dichte Atmosphäre', 'atmD', 0, 0.3, 0.001, 0.021, ''],
+  ['g_atm', 'Mehrfachstreuung (Oktaven, 1 = Original)', 'multi', 1, 6, 1, 1, ''],
   ['g_atm', 'Rampe Weiß-Position', 'atmW', 0.05, 1, 0.01, 1, ''],
   ['g_atm', 'Farbe R', 'atmR', 0, 1, 0.01, 0.9, ''],
   ['g_atm', 'Farbe G', 'atmG', 0, 1, 0.01, 0.75, ''],
@@ -58,9 +59,10 @@ export function schreibeP(W, rw, rh, seed, st) {
   const right = norm(kreuz(fwd, [0, 0, 1])); const up = kreuz(right, fwd);
   const az = W.sunAz * Math.PI / 180, el = W.sunEl * Math.PI / 180;
   const sun = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
+  const asp = rw / rh, tf = Math.tan(W.fov * Math.PI / 360) * (asp < 1 ? 1 / asp : 1);   // Hochformat: Bildwinkel gilt für die schmale Seite, Planet wird nicht abgeschnitten
   const u = new Float32Array(52);
   u.set([rw, rh, seed, st.spp], 0);
-  u.set([...pos, Math.tan(W.fov * Math.PI / 360)], 4);
+  u.set([...pos, tf], 4);
   u.set([...right, W.modus], 8);
   u.set([...up, W.zentriert], 12);
   u.set([...fwd, W.rotZ * Math.PI / 180], 16);
@@ -70,7 +72,7 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([W.dichte, W.atmD, W.atmW, W.aniso], 32);
   u.set([W.atmR, W.atmG, W.atmB, 1024], 36);
   u.set([W.pSkala, W.pNoise, W.pDist, W.pZ], 40);
-  u.set([W.expo, 0, W.pDet, W.rampe], 44);
+  u.set([W.expo, W.multi, W.pDet, W.rampe], 44);
   u.set([st.modus, st.row0, st.rows, st.block], 48);
   return u;
 }

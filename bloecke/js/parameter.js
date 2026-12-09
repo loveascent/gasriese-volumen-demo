@@ -27,7 +27,7 @@ export const SPEC = [
   ['g_licht', 'Samples pro Bild', 'spp', 1, 8, 1, 1, ''],
   ['g_licht', 'Auflösung (Faktor)', 'skala', 0.25, 2, 0.05, 1.05, ''],
   ['g_licht', 'Mittelung live (Bilder)', 'ema', 1, 32, 1, 6, '', 'post'],
-  ['g_licht', 'Endsamples', 'maxS', 16, 4096, 16, 32, ''],
+  ['g_licht', 'Endsamples', 'maxS', 16, 4096, 16, 64, ''],
   ['g_proc', 'Voronoi-Skala', 'pSkala', 1, 40, 0.5, 1, ''],
   ['g_proc', 'Noise-Skala', 'pNoise', 0.5, 20, 0.5, 0.5, ''],
   ['g_proc', 'Verzerrung (Noise → Voronoi)', 'pDist', 0, 6, 0.05, 0, ''],
@@ -39,7 +39,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 3, quelle: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 
@@ -75,7 +75,7 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([W.pSkala, W.pNoise, W.pDist, W.pZ], 40);
   u.set([W.expo, W.multi, W.pDet, W.rampe], 44);
   u.set([st.modus, st.row0, st.rows, st.block], 48);
-  u.set([st.keep ?? 1, 0, 0, 0], 52);
+  u.set([st.keep ?? 1, st.cw ?? 0, st.ch ?? 0, 0], 52);
   return u;
 }
 // Kino-Uniform Q (4 vec4)

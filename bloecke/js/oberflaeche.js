@@ -46,9 +46,9 @@ export function baueOberflaeche(W, an) {
   cv.addEventListener('pointermove', (e) => {
     if (!drag) return;
     W.yaw -= (e.clientX - drag[0]) * 0.005; W.pitch = Math.max(-1.5, Math.min(1.5, W.pitch + (e.clientY - drag[1]) * 0.005));
-    drag = [e.clientX, e.clientY]; an.aendert('neu');
+    drag = [e.clientX, e.clientY]; an.aendert('kamera');
   });
-  cv.addEventListener('wheel', (e) => { e.preventDefault(); W.dist = Math.max(80, Math.min(600, W.dist * Math.exp(e.deltaY * 0.001))); sync(); an.aendert('neu'); }, { passive: false });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); W.dist = Math.max(80, Math.min(600, W.dist * Math.exp(e.deltaY * 0.001))); sync(); an.aendert('kamera'); }, { passive: false });
   addEventListener('resize', () => an.groesse());
   document.getElementById('sprache').onclick = wechsleSprache;
   uebersetze();

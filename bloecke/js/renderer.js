@@ -9,6 +9,7 @@ import { WGSL_LICHT } from '../wgsl/licht.js';
 import { WGSL_RECHNEN_KERN } from '../wgsl/rechnen.js';
 import { WGSL_HDR } from '../wgsl/hdr.js';
 import { WGSL_SCHNELL_KERN } from '../wgsl/schnell.js';
+import { WGSL_CACHE_KERN } from '../wgsl/cache.js';
 import { schreibeP, schreibeQ } from './parameter.js';
 
 export const RECHEN_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_RECHNEN_KERN].join('\n');
@@ -18,6 +19,7 @@ export const SCHNELL_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL
 const zuSim = (code) => code
   .replace('var tex: texture_2d<f32>;', 'var tex: texture_cube<f32>;')
   .replace(/fn texSphere\([\s\S]*?\n\}\n/, 'fn texSphere(p: vec3<f32>) -> vec3<f32> { let n = p / max(length(p), 1e-12); return textureSampleLevel(tex, smp, vec3<f32>(n.y, n.z, n.x), 0.0).rgb; }\n');
+export const CACHE_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_CACHE_KERN].join('\n');
 export const HDR_CODE = [WGSL_P, WGSL_Q, WGSL_HDR].join('\n');
 
 export class Renderer {
@@ -27,6 +29,8 @@ export class Renderer {
     this.q = device.createBuffer({ size: 4 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.smp = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     this.module = [device.createShaderModule({ code: RECHEN_CODE }), device.createShaderModule({ code: HDR_CODE }), device.createShaderModule({ code: SCHNELL_CODE })];
+    this.CW = innerWidth < 720 ? 1024 : 2048; this.CH = this.CW / 2;   // Auflösung der Licht-Karte
+    this.bake = device.createBuffer({ size: this.CW * this.CH * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.pSchnell = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[2], entryPoint: 'main' } });
     this.pRechnen = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[0], entryPoint: 'main' } });
     this.pHdr = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[1], entryPoint: 'main' } });
@@ -34,9 +38,9 @@ export class Renderer {
   }
   /** view = Würfelkarte des simulierten Farbstoffs (oder null = Foto) */
   setzeSim(view) { this.sim = view; }
-  setzeKarte(tex) { this.karte = tex; this.bgR = null; this.bgS = null; }
+  setzeKarte(tex) { this.karte = tex; this.bgR = null; this.bgS = null; this.bgC = null; }
   groesse(w, h) { this.acc?.destroy(); this.w = w; this.h = h; this.acc = this.device.createBuffer({ size: w * h * 16, usage: GPUBufferUsage.STORAGE });
-    this.bgR = null; this.simFuer = null; this.bgS = null; this.bgH = null; }
+    this.bgR = null; this.simFuer = null; this.cFuer = null; this.bgS = null; this.bgH = null; }
   gruppen(hdrTex) {
     const d = this.device, e = (binding, resource) => ({ binding, resource });
     if (!this.bgR) this.bgR = d.createBindGroup({ layout: this.pRechnen.getBindGroupLayout(0), entries: [e(0, { buffer: this.p }), e(1, { buffer: this.acc }), e(2, this.karte.createView()), e(3, this.smp)] });
@@ -47,6 +51,14 @@ export class Renderer {
       const g = (pipe) => d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [e(0, { buffer: this.p }), e(1, { buffer: this.acc }), e(2, this.sim), e(3, this.smp)] });
       this.bgRS = g(this.pRS); this.bgSS = g(this.pSS); this.simFuer = this.sim;
     }
+    const tv = this.sim ?? this.karte.createView();
+    if (this.cFuer !== tv) {
+      const mk = (code, ep) => d.createComputePipeline({ layout: 'auto', compute: { module: d.createShaderModule({ code }), entryPoint: ep } });
+      const cc = this.sim ? zuSim(CACHE_CODE) : CACHE_CODE;
+      if (this.cSim !== !!this.sim || !this.pBake) { this.pBake = mk(cc, 'bakeKern'); this.pZeige = mk(cc, 'zeige'); this.cSim = !!this.sim; }
+      const g = (pipe) => d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [e(0, { buffer: this.p }), e(1, { buffer: this.acc }), e(2, tv), e(3, this.smp), e(4, { buffer: this.bake })] });
+      this.bgBake = g(this.pBake); this.bgZeige = g(this.pZeige); this.cFuer = tv;
+    }
     if (!this.bgH || this.hdrTex !== hdrTex) { this.hdrTex = hdrTex; this.bgH = d.createBindGroup({ layout: this.pHdr.getBindGroupLayout(0), entries: [e(0, { buffer: this.p }), e(1, { buffer: this.q }), e(2, { buffer: this.acc }), e(3, hdrTex.createView())] }); }
   }
   // st = Steuerung (siehe parameter.js schreibeP); rechnen = false: nur HDR neu füllen (Nachbearbeitungsregler), Samples bleiben
@@ -54,8 +66,12 @@ export class Renderer {
     const u = schreibeP(W, this.w, this.h, seed, st);
     this.device.queue.writeBuffer(this.p, 0, u);
     this.device.queue.writeBuffer(this.q, 0, schreibeQ(W, seed, this.w / this.h));
+    if (W.verfahren === 3 && st.bakeReset) enc.clearBuffer(this.bake);
     const cp = enc.beginComputePass();
-    if (rechnen && W.verfahren === 2) {   // v2 schnell: ganzes Bild in einem Durchgang
+    if (rechnen && W.verfahren === 3) {   // v3: Licht-Karte weiterrechnen (nur solange sie nicht fertig ist), dann zeichnen
+      if (st.bake) { cp.setPipeline(this.pBake); cp.setBindGroup(0, this.bgBake); cp.dispatchWorkgroups(Math.ceil(this.CW / 8), Math.ceil(st.rows / 8)); }
+      cp.setPipeline(this.pZeige); cp.setBindGroup(0, this.bgZeige); cp.dispatchWorkgroups(Math.ceil(this.w / 8), Math.ceil(this.h / 8));
+    } else     if (rechnen && W.verfahren === 2) {   // v2 schnell: ganzes Bild in einem Durchgang
       cp.setPipeline(this.sim ? this.pSS : this.pSchnell); cp.setBindGroup(0, this.sim ? this.bgSS : this.bgS); cp.dispatchWorkgroups(Math.ceil(this.w / 8), Math.ceil(this.h / 8));
     } else if (rechnen) {
       const b = st.modus === 0 ? st.block : 1;

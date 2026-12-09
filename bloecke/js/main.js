@@ -45,7 +45,7 @@ async function main() {
     S.preset = 'Jupiter'; a.applyPreset(); a.allocParticles(); a.needsDye = true;
     kern = k; kernLaedt = false;
   }
-  if (innerWidth < 720) { W.skala = 0.6; W.verfahren = 2; }   // Handy: v2 (ausgerechnet) und weniger Pixel
+  if (innerWidth < 720) { W.skala = 0.6; }   // Handy: weniger Pixel (v3: Licht-Karte 1024×512)
   let texInfo = '', rw = 0, rh = 0;
   // Zustand der Schleife
   let modus = 'vorschau', stufe = 3, rows = 64, sweep = 0, cursor = 0, seed = 0, fertig = false, postDirty = true;
@@ -53,7 +53,13 @@ async function main() {
   R.setzeKarte(platzhalter(device));
 
   
-  const aendere = () => { modus = 'vorschau'; sweep = 0; cursor = 0; fertig = false; letzteAenderung = performance.now(); };
+  // v3 (Licht-Cache): Karte backen, Kamera/Zoom ändern sie nicht. art = 'kamera' → nur neu zeichnen
+  let bakeCursor = 0, bakeSweep = 0, bakeFertig = false, bakeReset = true, nurZeigen = false;
+  const aendere = (art) => {
+    letzteAenderung = performance.now(); fertig = false;
+    if (art === 'kamera' && W.verfahren === 3) { nurZeigen = true; return; }
+    modus = 'vorschau'; sweep = 0; cursor = 0; bakeCursor = 0; bakeSweep = 0; bakeFertig = false; bakeReset = true;
+  };
   async function karte(quelle, name) {
     try { const k = await ladeKarte(device, quelle, name); R.setzeKarte(k.tex); texInfo = k.info; }
     catch (e) { texInfo = 'Bild-Fehler: ' + e.message; }
@@ -68,12 +74,18 @@ async function main() {
     R.groesse(w, h); N.groesse(w, h); rows = Math.max(8, Math.floor(h / 8)); aendere();
   }
   const ui = baueOberflaeche(W, {
-    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(); },
+    aendert: (art) => { if (art === 'post') postDirty = true; else aendere(art); },
     karte: (i) => karte(KARTEN[i].url, KARTEN[i].name),
     datei: (f) => karte(f, f.name),
     groesse,
   });
   new ResizeObserver(groesse).observe(cv);
+  window.__messe = async (n, art) => {   // GPU-Millisekunden je Bild: n Bilder in einem Befehlsstapel; art 'zeigen' (nur Zeichnen), 'backen' (Karte + Zeichnen), 'probe' (v1: ein Sample, ganzes Bild)
+    R.gruppen(N.hdr); const enc = device.createCommandEncoder();
+    const st = art === 'probe' ? { modus: 2, row0: 0, rows: rh, block: 1, spp: 1 } : { modus: 4, row0: 0, rows: art === 'backen' ? R.CH : 0, block: 1, spp: 1, cw: R.CW, ch: R.CH, bake: art === 'backen' };
+    for (let i = 0; i < n; i++) R.kodiere(enc, W, 1000 + i, st, true);
+    const t0 = performance.now(); device.queue.submit([enc.finish()]); await device.queue.onSubmittedWorkDone(); return (performance.now() - t0) / n;
+  };
   window.__arg = { W, setze: (o) => { Object.assign(W, o); ui.sync(); groesse(); aendere(); }, karte, stand: () => ({ frame: sweep * W.spp, gpuName, texInfo, rw, rh, modus, block: BLOCK[stufe], rows, ema: +ema.toFixed(1), fertig }) };
 
   groesse();
@@ -117,13 +129,19 @@ async function main() {
       R.gruppen(N.hdr);
       const b = BLOCK[stufe];
       let steuer;
-      if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
+      if (W.verfahren === 3) { modus = 'verfeinern'; const CH = R.CH, bRows = Math.max(8, Math.ceil(rows * CH / rh)); steuer = { modus: 4, row0: bakeCursor, rows: Math.min(bRows, CH - bakeCursor), block: 1, spp: 1, keep: simAn ? 1 - 1 / W.ema : 1, cw: R.CW, ch: CH, bake: !bakeFertig || simAn, bakeReset }; }
+      else if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
       else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? 1 - 1 / W.ema : 1 };
       const enc = device.createCommandEncoder();
       R.kodiere(enc, W, ++seed, steuer, arbeitet);
       N.kodiere(enc, ctx.getCurrentTexture().createView());
       device.queue.submit([enc.finish()]);
-      if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt
+      if (arbeitet && W.verfahren === 3) {
+        regle();
+        if (steuer.bake) { bakeCursor += steuer.rows; if (bakeCursor >= R.CH) { bakeCursor = 0; bakeSweep++; if (!simAn && bakeSweep >= W.maxS) bakeFertig = true; } }
+        bakeReset = false; nurZeigen = false;
+        if (bakeFertig && !simAn) { fertig = true; sweep = W.maxS; }
+      } else if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt
       else if (arbeitet) {
         regle();
         if (modus === 'verfeinern') {
@@ -134,7 +152,7 @@ async function main() {
       postDirty = false;
     }
     const pct = Math.min(100, Math.round(((sweep + cursor / rh) * W.spp / W.maxS) * 100));
-    const was = W.quelle > 0 ? (simAn ? `live · ${['', 'Flüssigkeit', 'Partikel'][W.quelle]}` : 'Simulation: Vorrechnen …') : modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
+    const was = W.verfahren === 3 && !simAn ? (bakeFertig ? 'Licht-Cache fertig' : `Licht-Cache ${Math.round(100 * (bakeSweep + bakeCursor / R.CH) / W.maxS)}%`) : W.quelle > 0 ? (simAn ? `live · ${['', 'Flüssigkeit', 'Partikel'][W.quelle]}` : 'Simulation: Vorrechnen …') : modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
     st.textContent = `${gpuName} · ${rw}×${rh} · ${was} · ${ema.toFixed(0)} ms · ${tr('st_samples', 'Samples')} ${Math.min(sweep * W.spp, W.maxS)}/${W.maxS} · ${texInfo}` + (maybeIgpu && ema > 30 ? ' · ' + tr('st_gpu', 'Tipp: läuft vermutlich auf der integrierten Grafik – Chrome in den Windows-Grafikeinstellungen auf „Hohe Leistung“ stellen') : '');
     requestAnimationFrame(bild);
   }

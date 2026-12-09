@@ -45,7 +45,7 @@
   <div class="kopf"><button id="reset" data-t="b_reset">↺ Alles zurücksetzen</button><button id="resetKamera" data-t="b_cam">↺ Kamera</button><span class="n" data-t="hint">Doppelklick auf einen Regler = nur diesen zurücksetzen</span><button id="sprache" title="Deutsch / English" style="margin-left:auto">EN</button></div>
   <p class="s" data-t="intro" data-html>Tech-Demo: Eigenimplementierung eines in einem öffentlichen Blender-Tutorial gezeigten Verfahrens (siehe README). Keine Simulation: Textur → Dichtefeld → Volumen-Rendering, plus Kino-Nachbearbeitung. Ziehen = drehen, Rad = Zoom, H = Bedienfeld ein/aus. Code in Blöcken: <code>bloecke/</code>.</p>
 
-  <div class="z"><span class="n">Verfahren</span><select id="verfahren"><option value="1">v1 Original · Monte-Carlo-Raytracing</option><option value="2">v2 schnell · ausgerechnet (Handy, Versuch) · 08.12.</option></select></div>
+  <div class="z"><span class="n">Verfahren</span><select id="verfahren"><option value="3">v3 Licht-Cache · Original-Look, Licht nur einmal gerechnet</option><option value="1">v1 Original · Monte-Carlo-Raytracing</option><option value="2">v2 schnell · ausgerechnet (Handy, Versuch) · 08.12.</option></select></div>
   <details open><summary>Simulation (Rechenkern der Live-Seite)</summary>
     <div class="z"><span class="n">Farbquelle</span><select id="quelle"><option value="0">Foto (Standbild)</option><option value="1">Flüssigkeit · Stable Fluids (live)</option><option value="2">Partikel (live)</option></select></div>
     <div class="z"><span class="n">Rechentakt</span><select id="takt"><option value="60">60 / s</option><option value="30">30 / s</option><option value="20">20 / s</option></select></div>

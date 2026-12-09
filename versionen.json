@@ -1,9 +1,16 @@
 [
  {
+  "id": "4.2",
+  "datum": "09.12.2026",
+  "name": "Milchstraße und Ringe von der Live-Seite",
+  "pfad": "",
+  "hinweis": "Hintergrund: Der Himmel der Live-Seite (Milchstraße mit Staubbahnen und roten Gaswolken, Sterne; Quelltext aus procedural-planets src/sky unverändert übernommen) steht jetzt hinter dem Planeten, fest im Raum; Regler Helligkeit, Drehen, Kippen, Sterne. Ringe: Dichteprofil, Cassini-Lücke, Ringfäden und Farbe #d8c7a4 (innen 1,24 · außen 2,27 Planetenradien) 1:1 aus der Live-Seite (src/gas/shader/ringe.ts), nur als dünnes flauschiges Volumen dargestellt; dichtere Stellen heller, Ringdicke 0,15. Die eigenen Ringfarben/Lücken aus 4.0/4.1 sind entfernt. Himmel und Ringe nur in v1."
+ },
+ {
   "id": "4.1",
   "datum": "09.12.2026",
   "name": "Saturn-Ringe: Fehler behoben, Farben nach Foto",
-  "pfad": "",
+  "pfad": "versionen/4.1/",
   "hinweis": "Fehler in 4.0 behoben: Der Planet verdeckte die Ringe als glatte Kugel (harte, runde Schnittkante vor der Wolkenhaut). Jetzt zählt die echte Tiefe der Wolkenhaut aus dem Volumen. Ringe: Farben nach deinem Foto (B hell, A mauve, C dunkel, Cassini-Teilung fast schwarz), feinere und kontrastreichere Streifen, Flauschigkeit entlang der Ringe gestreckt statt Flecken. Weiterhin nur v1, Standard aus."
  },
  {

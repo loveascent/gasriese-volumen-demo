@@ -2,6 +2,16 @@
 // Verfeinern rechnet je Aufruf nur Zeilen row0 … row0+rows (P[12].y/.z), damit ein Bild nie länger als das Zeitbudget braucht (gleichmäßig 50–60 fps auf jeder GPU).
 // acc.w: >0 = Anzahl verfeinerter Samples, <0 = Vorschauwert (−Samples), wird in hdr.js ausgewertet.
 export const WGSL_RECHNEN_KERN = /* wgsl */`
+@group(0) @binding(4) var skyTex: texture_2d_array<f32>;   // Himmel der Live-Seite (procedural-planets src/sky): Milchstraße + Sterne
+// Himmel in Blickrichtung rdW (Welt); Drehung P[17].y um z, Neigung P[17].z um x; P[17].x = Kartengröße (0 = aus), .w Milchstraße, P[18].x Sterne
+fn himmelFarbe(rdW: vec3<f32>) -> vec3<f32> {
+  if (P[17].x < 0.5) { return vec3<f32>(0.0); }
+  let c = cos(P[17].y); let s = sin(P[17].y);
+  let d1 = vec3<f32>(c * rdW.x + s * rdW.y, -s * rdW.x + c * rdW.y, rdW.z);
+  let c2 = cos(P[17].z); let s2 = sin(P[17].z);
+  let d = vec3<f32>(d1.x, c2 * d1.y - s2 * d1.z, s2 * d1.y + c2 * d1.z);
+  return skyColor(skyTex, smp, d, 2.0 * P[1].w / P[0].y, P[17].x, P[17].w, P[18].x);
+}
 fn schaetze(pix: vec2<f32>, skala: f32, spp: u32, rng: ptr<function, u32>) -> vec3<f32> {
   let aspect = P[0].x / P[0].y;
   let sun = normalize(toObj(P[5].xyz));
@@ -13,8 +23,9 @@ fn schaetze(pix: vec2<f32>, skala: f32, spp: u32, rng: ptr<function, u32>) -> ve
     let rdW = normalize(P[4].xyz + (P[2].xyz * (ndc.x * aspect) + P[3].xyz * ndc.y) * P[1].w);
     let rdO = toObj(rdW);
     var tiefe = 1e30;
-    let Lpl = traceD(ro, rdO, sun, rng, &tiefe);
-    sum += saturnKomposit(ro, rdO, sun, rng, Lpl, tiefe);
+    var Tpl = 1.0;
+    let Lpl = traceD(ro, rdO, sun, rng, &tiefe, &Tpl);
+    sum += saturnKomposit(ro, rdO, sun, rng, Lpl, tiefe, himmelFarbe(rdW) * Tpl);
   }
   return sum;
 }

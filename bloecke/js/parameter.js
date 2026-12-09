@@ -24,12 +24,16 @@ export const SPEC = [
   ['g_licht', 'Kamera Entfernung', 'dist', 80, 3000, 1, 364, ''],
   ['g_licht', 'Bildwinkel', 'fov', 5, 90, 1, 15, '°'],
   ['g_licht', 'Schrittweite (Szenen-Einh.)', 'schritt', 0.05, 2, 0.01, 0.49, ''],
-  ['g_saturn', 'Ringdicke (halbe, Szene)', 'ringH', 0.05, 3, 0.05, 0.5, ''],
+  ['g_saturn', 'Ringdicke (halbe, Szene)', 'ringH', 0.05, 3, 0.05, 0.15, ''],
   ['g_saturn', 'Ring-Dichte (× τ)', 'ringTau', 0.2, 3, 0.05, 1, ''],
-  ['g_saturn', 'Ring-Helligkeit (×)', 'ringHell', 0.2, 4, 0.05, 1.6, ''],
+  ['g_saturn', 'Ring-Helligkeit (×)', 'ringHell', 0.2, 4, 0.05, 2, ''],
   ['g_saturn', 'Ring-Flauschigkeit (Rauschfrequenz)', 'flausch', 0.05, 1.5, 0.05, 0.4, ''],
   ['g_saturn', 'Tag (0 = 01.01.2000, Mondphasen)', 'tag', 0, 400, 0.1, 0, ''],
   ['g_saturn', 'Mondgröße (× real)', 'mondSkala', 1, 50, 1, 1, ''],
+  ['g_himmel', 'Milchstraße (Helligkeit, 0 = aus)', 'himmelHell', 0, 4, 0.05, 2, ''],
+  ['g_himmel', 'Milchstraße drehen (°)', 'himmelDreh', 0, 360, 1, 30, ''],
+  ['g_himmel', 'Milchstraße kippen (°)', 'himmelNeig', -90, 90, 1, 0, ''],
+  ['g_himmel', 'Sterne (Himmel der Live-Seite)', 'himmelSterne', 0, 3, 0.05, 1, ''],
   ['g_licht', 'Samples pro Bild', 'spp', 1, 8, 1, 1, ''],
   ['g_licht', 'Samples beim Drehen (Vorschau)', 'sppV', 1, 16, 1, 1, ''],
   ['g_licht', 'Samples pro Bild (live, ganzes Bild)', 'sppLive', 1, 64, 1, 4, ''],
@@ -73,7 +77,7 @@ export function schreibeP(W, rw, rh, seed, st) {
   const az = W.sunAz * Math.PI / 180, el = W.sunEl * Math.PI / 180;
   const sun = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
   const asp = rw / rh, tf = Math.tan(W.fov * Math.PI / 360) * (asp < 1 ? 1 / asp : 1);   // Hochformat: Bildwinkel gilt für die schmale Seite, Planet wird nicht abgeschnitten
-  const u = new Float32Array(68);
+  const u = new Float32Array(76);
   u.set([rw, rh, seed, st.spp], 0);
   u.set([...pos, tf], 4);
   u.set([...right, W.modus], 8);
@@ -91,6 +95,8 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([W.schattenS, 0, 0, 0], 56);
   u.set([W.ringe, W.monde, W.ringH, W.ringTau], 60);
   u.set([W.tag, W.mondSkala, W.flausch, W.ringHell], 64);
+  u.set([W.himmelHell > 0 ? (st.himmelN ?? 0) : 0, W.himmelDreh * Math.PI / 180, W.himmelNeig * Math.PI / 180, W.himmelHell], 68);
+  u.set([W.himmelSterne, 0, 0, 0], 72);
   return u;
 }
 // Kino-Uniform Q (4 vec4)

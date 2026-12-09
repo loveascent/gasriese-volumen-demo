@@ -2,7 +2,7 @@
 // Belegung P siehe js/parameter.js (schreibeP), Belegung Q siehe js/parameter.js (schreibeQ).
 export const WGSL_P = /* wgsl */`
 const PI: f32 = 3.14159265358979;
-@group(0) @binding(0) var<uniform> P: array<vec4<f32>, 17>;
+@group(0) @binding(0) var<uniform> P: array<vec4<f32>, 19>;
 `;
 export const WGSL_Q = /* wgsl */`
 @group(0) @binding(1) var<uniform> Q: array<vec4<f32>, 4>;

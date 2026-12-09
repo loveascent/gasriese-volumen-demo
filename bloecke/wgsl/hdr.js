@@ -46,7 +46,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     let i0 = vec2<i32>(floor(g)); let f = g - floor(g);
     lin = mix(mix(lies(i0.x, i0.y, bi, Wi, Hi), lies(i0.x + 1, i0.y, bi, Wi, Hi), f.x), mix(lies(i0.x, i0.y + 1, bi, Wi, Hi), lies(i0.x + 1, i0.y + 1, bi, Wi, Hi), f.x), f.y);
   }
-  if (Q[1].z > 0.0) {
+  if (Q[1].z > 0.0 && P[17].x < 0.5) {   // eigene Sterne nur ohne den Himmel der Live-Seite (der bringt seine mit)
     let aspect = P[0].x / P[0].y;
     let ndc = ((vec2<f32>(f32(gid.x), f32(gid.y)) + 0.5) / vec2<f32>(P[0].x, P[0].y) * 2.0 - 1.0) * vec2<f32>(1.0, -1.0);
     let rd = normalize(P[4].xyz + (P[2].xyz * (ndc.x * aspect) + P[3].xyz * ndc.y) * P[1].w);

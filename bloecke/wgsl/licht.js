@@ -33,9 +33,10 @@ fn hg(cosT: f32, g: f32) -> f32 {                                       // Henye
 
 // Einfachstreuung (Cycles-Standard: Volume Bounces = 0 → nur direktes Sonnenlicht)
 // L = ∫ T(0,t) · σ_s(t) · f_HG(θ) · E_sonne · T_sonne(t) dt
-fn trace(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) -> vec3<f32> { var d = 1e30; return traceD(ro, rd, sun, rng, &d); }
-// wie trace, liefert zusätzlich die Tiefe, ab der die Haut undurchsichtig wird (T < 0,5); 1e30 = nie
-fn traceD(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>, tiefe: ptr<function, f32>) -> vec3<f32> {
+fn trace(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>) -> vec3<f32> { var d = 1e30; var T = 1.0; return traceD(ro, rd, sun, rng, &d, &T); }
+// wie trace, liefert zusätzlich die Tiefe, ab der die Haut undurchsichtig wird (T < 0,5; 1e30 = nie) und die Rest-Transmittanz Tend (für den Himmel dahinter)
+fn traceD(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>, tiefe: ptr<function, f32>, Tend: ptr<function, f32>) -> vec3<f32> {
+  *Tend = 1.0;
   let Rb = boundR();
   let b = dot(ro, rd); let c = dot(ro, ro) - Rb * Rb; let disc = b * b - c;
   if (disc < 0.0) { return vec3<f32>(0.0); }
@@ -64,6 +65,7 @@ fn traceD(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>,
     }
     t += h;
   }
+  *Tend = T;
   return L;
 }
 `;

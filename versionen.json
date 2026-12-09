@@ -1,9 +1,16 @@
 [
  {
+  "id": "3.4",
+  "datum": "09.12.2026",
+  "name": "Wolkensaum wie im Original",
+  "pfad": "",
+  "hinweis": "Fehler behoben: Die Dichte-Konstante war von 0,999999 (Blender, Original) auf 1,0 geändert worden. Das veränderte Wolkensaum, Flauschigkeit und Lichtbrechung sichtbar; jetzt wieder wie im Original 1.0."
+ },
+ {
   "id": "3.3",
   "datum": "09.12.2026",
-  "name": "Live-Drehen, Sim-Optionen",
-  "pfad": "",
+  "name": "Live-Drehen, Sim-Optionen (Wolkensaum etwas verändert)",
+  "pfad": "versionen/3.3/",
   "hinweis": "Live-Simulation läuft beim Drehen weiter (kein Neustart bei 64 Samples). Aus dem Rechenkern geholt: Grafikstufe (Gitter + Partikel), Partikelanzahl, Zwischenwerte schätzen, Farbpflege seltener, Cache Bindungsgruppen. Regler der v3-Licht-Karte aus dem Menü entfernt."
  },
  {

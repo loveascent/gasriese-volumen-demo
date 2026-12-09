@@ -38,11 +38,11 @@ async function main() {
   // ---- Simulation als Farbquelle (Rechenkern der Live-Seite, bloecke/kern/arghkern.js: gebaut aus procedural-planets src/gas/arghkern.ts) ----
   let kern = null, kernLaedt = false, kernBereit = false, kernQuelle = 0, kernGitter = '';
   async function kernStarten(q) {
-    kernLaedt = true; kernBereit = false; kernQuelle = q; kernGitter = W.dyeRes + '/' + W.velRes;
+    kernLaedt = true; kernBereit = false; kernQuelle = q; kernGitter = W.dyeRes + '/' + W.velRes + '/' + W.partikel;
     const m = await import('../kern/arghkern.js');
     const k = new m.ArghKern(device, 16, 16); const a = k.app, S = a.S;
     S.look = q === 2 ? 'particles' : 'dye'; S.eddyStrength = q === 2 ? 1 : 1.5;   // Werte je Darstellung wie reaktion.ts (EDDY_BY_LOOK)
-    if (W.dyeRes !== 768) S.dyeRes = W.dyeRes; if (W.velRes !== 128) S.velRes = W.velRes;   // vor dem Preset, sonst bleibt der Farbstoff leer (Einheitsbrei)
+    if (W.dyeRes !== 768) S.dyeRes = W.dyeRes; if (W.velRes !== 128) S.velRes = W.velRes; if (W.partikel !== S.particles) S.particles = W.partikel;   // vor dem Preset, sonst bleibt der Farbstoff leer (Einheitsbrei)
     S.preset = 'Jupiter'; a.applyPreset(); if (W.dyeRes !== 768) a.allocDye(); if (W.velRes !== 128) a.allocVel(); a.allocParticles(); a.needsDye = true;
     kern = k; kernLaedt = false;
   }
@@ -55,10 +55,11 @@ async function main() {
 
   
   // v3 (Licht-Cache): Karte backen, Kamera/Zoom ändern sie nicht. art = 'kamera' → nur neu zeichnen
-  let bakeCursor = 0, bakeSweep = 0, bakeFertig = false, bakeReset = true, nurZeigen = false;
+  let letzteKamera = 0, bakeCursor = 0, bakeSweep = 0, bakeFertig = false, bakeReset = true, nurZeigen = false;
   const aendere = (art) => {
     letzteAenderung = performance.now(); fertig = false;
     if (art === 'kamera' && W.verfahren === 3) { nurZeigen = true; return; }
+    if (art === 'kamera' && kernBereit && W.quelle > 0) { letzteKamera = letzteAenderung; return; }   // live: Mittelung läuft weiter, kein Neustart bei 64 Samples
     modus = 'vorschau'; sweep = 0; cursor = 0; bakeCursor = 0; bakeSweep = 0; bakeFertig = false; bakeReset = true;
   };
   async function karte(quelle, name) {
@@ -115,10 +116,13 @@ async function main() {
     let simAn = false;
     if (W.cacheB !== R.CW) { R.setzeCache(W.cacheB); aendere(); }
     if (W.quelle > 0) {
-      if (kern && kernGitter !== W.dyeRes + '/' + W.velRes && !kernLaedt) { kern = null; }
+      if (kern && kernGitter !== W.dyeRes + '/' + W.velRes + '/' + W.partikel && !kernLaedt) { kern = null; }
       if ((!kern || kernQuelle !== W.quelle) && !kernLaedt) kernStarten(W.quelle);
       else if (kern && kernQuelle === W.quelle) {
-        kern.app.S.fxSimRate = String(W.takt); kern.app.S.fxSimSplit = !!W.verteilen;
+        const S = kern.app.S;
+        S.fxSimRate = String(W.takt); S.fxSimSplit = !!W.verteilen; S.fxSimInterp = !!W.zwischen;
+        if (S.fxCare !== String(W.pflege)) { S.fxCare = String(W.pflege); kern.app.buildPipes(S.seamless); }
+        if (S.fxBind !== !!W.bindung) { S.fxBind = !!W.bindung; kern.app.bindungen = undefined; }
         if (kernBereit || kern.vorrechnen(8)) {
           kernBereit = true; simAn = true;
           R.setzeSim(kern.schritt(Math.min(dt, 100) / 1000).cube);
@@ -134,7 +138,7 @@ async function main() {
       let steuer;
       if (W.verfahren === 3) { modus = 'verfeinern'; const CH = R.CH, bRows = Math.max(8, Math.ceil(rows * CH / rh)); steuer = { modus: 4, row0: bakeCursor, rows: Math.min(bRows, CH - bakeCursor), block: 1, spp: 1, keep: simAn ? 1 - 1 / W.ema : 1, cw: R.CW, ch: CH, bake: !bakeFertig || simAn, bakeReset }; }
       else if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
-      else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? 1 - 1 / W.ema : 1 };
+      else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? (jetzt - letzteKamera < 300 ? 0.35 : 1 - 1 / W.ema) : 1 };
       const enc = device.createCommandEncoder();
       R.kodiere(enc, W, ++seed, steuer, arbeitet);
       N.kodiere(enc, ctx.getCurrentTexture().createView());

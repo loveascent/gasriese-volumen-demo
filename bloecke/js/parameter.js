@@ -41,7 +41,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, cacheB: 2048, dyeRes: 768, velRes: 128, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, cacheB: 2048, dyeRes: 768, velRes: 128, partikel: 1048576, zwischen: 0, pflege: 1, bindung: 0, stufe: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 
@@ -86,3 +86,6 @@ export function schreibeP(W, rw, rh, seed, st) {
 export function schreibeQ(W, frame, aspekt = 2) {
   return new Float32Array([W.bloom, W.bloomS, W.korn, W.vign, W.chroma, aspekt >= 1.5 ? W.format : 0, W.sterne, W.grade, frame, W.kontrast, 0, 0, 0, 0, 0, 0]);
 }
+
+// Grafikstufen des Rechenkerns (Tabelle QUALITY aus procedural-planets src/gas/zustand.ts): [Farbstoff-Gitter, Geschwindigkeits-Gitter, Partikel]
+export const STUFEN = { 1: [1024, 128, 983040], 2: [768, 128, 1048576], 3: [2048, 256, 983040], 4: [2560, 256, 4489216] };

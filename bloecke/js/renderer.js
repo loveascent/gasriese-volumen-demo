@@ -25,12 +25,11 @@ export const HDR_CODE = [WGSL_P, WGSL_Q, WGSL_HDR].join('\n');
 export class Renderer {
   constructor(device) {
     this.device = device;
-    this.p = device.createBuffer({ size: 14 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.p = device.createBuffer({ size: 15 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.q = device.createBuffer({ size: 4 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.smp = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     this.module = [device.createShaderModule({ code: RECHEN_CODE }), device.createShaderModule({ code: HDR_CODE }), device.createShaderModule({ code: SCHNELL_CODE })];
-    this.CW = innerWidth < 720 ? 1024 : 2048; this.CH = this.CW / 2;   // Auflösung der Licht-Karte
-    this.bake = device.createBuffer({ size: this.CW * this.CH * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.setzeCache(innerWidth < 720 ? 1024 : 2048);
     this.pSchnell = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[2], entryPoint: 'main' } });
     this.pRechnen = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[0], entryPoint: 'main' } });
     this.pHdr = device.createComputePipeline({ layout: 'auto', compute: { module: this.module[1], entryPoint: 'main' } });
@@ -38,6 +37,12 @@ export class Renderer {
   }
   /** view = Würfelkarte des simulierten Farbstoffs (oder null = Foto) */
   setzeSim(view) { this.sim = view; }
+  setzeCache(cw) {   // Breite der Licht-Karte (v3); Höhe = Hälfte
+    if (this.CW === cw) return;
+    this.CW = cw; this.CH = cw / 2; this.bake?.destroy();
+    this.bake = this.device.createBuffer({ size: cw * this.CH * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.cFuer = null;
+  }
   setzeKarte(tex) { this.karte = tex; this.bgR = null; this.bgS = null; this.bgC = null; }
   groesse(w, h) { this.acc?.destroy(); this.w = w; this.h = h; this.acc = this.device.createBuffer({ size: w * h * 16, usage: GPUBufferUsage.STORAGE });
     this.bgR = null; this.simFuer = null; this.cFuer = null; this.bgS = null; this.bgH = null; }

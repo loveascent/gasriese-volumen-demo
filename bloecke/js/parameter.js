@@ -25,7 +25,9 @@ export const SPEC = [
   ['g_licht', 'Bildwinkel', 'fov', 5, 90, 1, 15, '°'],
   ['g_licht', 'Schrittweite (Szenen-Einh.)', 'schritt', 0.05, 2, 0.01, 0.49, ''],
   ['g_licht', 'Samples pro Bild', 'spp', 1, 8, 1, 1, ''],
-  ['g_licht', 'Auflösung (Faktor)', 'skala', 0.25, 2, 0.05, 1.05, ''],
+  ['g_licht', 'Auflösung (Faktor)', 'skala', 0.25, 4, 0.05, 1.05, ''],
+  ['g_licht', 'Max. Strahlschritte (Gitterdetail)', 'maxSchr', 128, 4096, 64, 1024, ''],
+  ['g_licht', 'Schattenstrahl: Schritte', 'schattenS', 8, 256, 8, 64, ''],
   ['g_licht', 'Mittelung live (Bilder)', 'ema', 1, 32, 1, 6, '', 'post'],
   ['g_licht', 'Endsamples', 'maxS', 16, 4096, 16, 64, ''],
   ['g_proc', 'Voronoi-Skala', 'pSkala', 1, 40, 0.5, 1, ''],
@@ -39,7 +41,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, cacheB: 2048, dyeRes: 768, velRes: 128, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 
@@ -61,7 +63,7 @@ export function schreibeP(W, rw, rh, seed, st) {
   const az = W.sunAz * Math.PI / 180, el = W.sunEl * Math.PI / 180;
   const sun = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
   const asp = rw / rh, tf = Math.tan(W.fov * Math.PI / 360) * (asp < 1 ? 1 / asp : 1);   // Hochformat: Bildwinkel gilt für die schmale Seite, Planet wird nicht abgeschnitten
-  const u = new Float32Array(56);
+  const u = new Float32Array(60);
   u.set([rw, rh, seed, st.spp], 0);
   u.set([...pos, tf], 4);
   u.set([...right, W.modus], 8);
@@ -71,11 +73,12 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([W.R, W.rampT, W.mixF, W.invert], 24);
   u.set([W.hue, W.sat, W.val, W.schritt], 28);
   u.set([W.dichte, W.atmD, W.atmW, W.aniso], 32);
-  u.set([W.atmR, W.atmG, W.atmB, 1024], 36);
+  u.set([W.atmR, W.atmG, W.atmB, W.maxSchr], 36);
   u.set([W.pSkala, W.pNoise, W.pDist, W.pZ], 40);
   u.set([W.expo, W.multi, W.pDet, W.rampe], 44);
   u.set([st.modus, st.row0, st.rows, st.block], 48);
   u.set([st.keep ?? 1, st.cw ?? 0, st.ch ?? 0, 0], 52);
+  u.set([W.schattenS, 0, 0, 0], 56);
   return u;
 }
 // Kino-Uniform Q (4 vec4)

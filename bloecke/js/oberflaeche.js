@@ -16,7 +16,7 @@ export function baueOberflaeche(W, an) {
   KARTEN.forEach((k, i) => ks.add(new Option(k.name, i)));
   const sync = () => {
     document.querySelectorAll('input[data-k]').forEach((e) => { const sp = SPEC.find((s) => s[2] === e.dataset.k); e.value = W[e.dataset.k]; e.nextElementSibling.textContent = (+W[e.dataset.k]).toFixed(stellen(sp)) + sp[7]; });
-    for (const id of ['modus', 'zentriert', 'rampe', 'karte', 'verfahren', 'quelle', 'takt', 'verteilen']) document.getElementById(id).value = W[id];
+    for (const id of ['modus', 'zentriert', 'rampe', 'karte', 'verfahren', 'quelle', 'takt', 'verteilen', 'cacheB', 'dyeRes', 'velRes']) document.getElementById(id).value = W[id];
   };
   sync();
   document.getElementById('pan').addEventListener('input', (e) => {
@@ -26,7 +26,7 @@ export function baueOberflaeche(W, an) {
     if (k === 'skala') an.groesse();
     an.aendert(IST_POST.has(k) ? 'post' : 'neu');
   });
-  for (const id of ['modus', 'zentriert', 'rampe', 'verfahren', 'quelle', 'takt', 'verteilen']) {
+  for (const id of ['modus', 'zentriert', 'rampe', 'verfahren', 'quelle', 'takt', 'verteilen', 'cacheB', 'dyeRes', 'velRes']) {
     document.getElementById(id).onchange = (e) => { W[id] = +e.target.value; an.aendert('neu'); };
   }
   ks.onchange = (e) => { W.karte = +e.target.value; an.karte(W.karte); };

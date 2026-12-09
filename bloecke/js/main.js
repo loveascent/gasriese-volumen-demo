@@ -36,13 +36,13 @@ async function main() {
 
   const W = neuW();
   // ---- Simulation als Farbquelle (Rechenkern der Live-Seite, bloecke/kern/arghkern.js: gebaut aus procedural-planets src/gas/arghkern.ts) ----
-  let kern = null, kernLaedt = false, kernBereit = false, kernQuelle = 0;
+  let kern = null, kernLaedt = false, kernBereit = false, kernQuelle = 0, kernGitter = '';
   async function kernStarten(q) {
-    kernLaedt = true; kernBereit = false; kernQuelle = q;
+    kernLaedt = true; kernBereit = false; kernQuelle = q; kernGitter = W.dyeRes + '/' + W.velRes;
     const m = await import('../kern/arghkern.js');
     const k = new m.ArghKern(device, 16, 16); const a = k.app, S = a.S;
     S.look = q === 2 ? 'particles' : 'dye'; S.eddyStrength = q === 2 ? 1 : 1.5;   // Werte je Darstellung wie reaktion.ts (EDDY_BY_LOOK)
-    S.preset = 'Jupiter'; a.applyPreset(); a.allocParticles(); a.needsDye = true;
+    S.preset = 'Jupiter'; a.applyPreset(); S.dyeRes = W.dyeRes; S.velRes = W.velRes; a.allocParticles(); a.needsDye = true;
     kern = k; kernLaedt = false;
   }
   if (innerWidth < 720) { W.skala = 0.6; }   // Handy: weniger Pixel (v3: Licht-Karte 1024×512)
@@ -66,9 +66,9 @@ async function main() {
     aendere();
   }
   function groesse() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 4);
     const bw = Math.max(1, cv.clientWidth), bh = Math.max(1, cv.clientHeight);
-    const w = Math.max(64, Math.min(2560, Math.floor(bw * dpr * W.skala))), h = Math.max(64, Math.floor(w * bh / bw));
+    const w = Math.max(64, Math.min(4096, Math.floor(bw * dpr * W.skala))), h = Math.max(64, Math.floor(w * bh / bw));
     if (w === rw && h === rh && R.acc) return;
     rw = w; rh = h; cv.width = w; cv.height = h;
     R.groesse(w, h); N.groesse(w, h); rows = Math.max(8, Math.floor(h / 8)); aendere();
@@ -86,7 +86,7 @@ async function main() {
     for (let i = 0; i < n; i++) R.kodiere(enc, W, 1000 + i, st, true);
     const t0 = performance.now(); device.queue.submit([enc.finish()]); await device.queue.onSubmittedWorkDone(); return (performance.now() - t0) / n;
   };
-  window.__arg = { W, setze: (o) => { Object.assign(W, o); ui.sync(); groesse(); aendere(); }, karte, stand: () => ({ frame: sweep * W.spp, gpuName, texInfo, rw, rh, modus, block: BLOCK[stufe], rows, ema: +ema.toFixed(1), fertig }) };
+  window.__arg = { kern: () => kern, W, setze: (o) => { Object.assign(W, o); ui.sync(); groesse(); aendere(); }, karte, stand: () => ({ frame: sweep * W.spp, gpuName, texInfo, rw, rh, modus, block: BLOCK[stufe], rows, ema: +ema.toFixed(1), fertig }) };
 
   groesse();
   await karte(KARTEN[W.karte].url, KARTEN[W.karte].name);
@@ -112,7 +112,9 @@ async function main() {
     const jetzt = performance.now(), dt = jetzt - tLetzt; tLetzt = jetzt;
     if (dt < 250 && !document.hidden) ema = ema * 0.88 + dt * 0.12;
     let simAn = false;
+    if (W.cacheB !== R.CW) { R.setzeCache(W.cacheB); aendere(); }
     if (W.quelle > 0) {
+      if (kern && kernGitter !== W.dyeRes + '/' + W.velRes && !kernLaedt) { kern = null; }
       if ((!kern || kernQuelle !== W.quelle) && !kernLaedt) kernStarten(W.quelle);
       else if (kern && kernQuelle === W.quelle) {
         kern.app.S.fxSimRate = String(W.takt); kern.app.S.fxSimSplit = !!W.verteilen;

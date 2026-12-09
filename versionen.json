@@ -1,0 +1,30 @@
+[
+ {
+  "id": "3.0",
+  "datum": "09.12.2026",
+  "name": "Licht-Cache + Simulation live",
+  "pfad": "",
+  "hinweis": "NEU: v3 Licht-Cache (Standard): das Licht der Haut wird einmal mit dem Original-Rechenweg gerechnet und beim Drehen nur nachgeschlagen (Zeichnen 0,066 ms statt 2,2 ms je Sample, Bild fast gleich wie v1). Farbquelle wahlweise Foto, Flüssigkeit oder Partikel (Rechenkern der Live-Seite, mit Rechentakt und Schritt verteilen). Endsamples 64. Prozedural-Modus aus dem Menü genommen. Der fehlerhafte Verlauf-Cache aus 2.1 ist entfernt."
+ },
+ {
+  "id": "2.1",
+  "datum": "09.12.2026",
+  "name": "Verlauf-Cache (fehlerhaft)",
+  "pfad": "versionen/2.1/",
+  "hinweis": "Stand, der kurz online war: Verlauf-Cache beim Drehen (Reprojektion), der Streifen im Bild macht und das Bild nie sauber fertig werden lässt. Dazu: Regler Mehrfachstreuung (Oktaven), Hochformat ohne Abschneiden, Handy startet mit v2 und 0,6-facher Auflösung. Nur zum Vergleich aufbewahrt."
+ },
+ {
+  "id": "2.0",
+  "datum": "08.12.2026",
+  "name": "Deine Fotowerte, Kontrast, v2",
+  "pfad": "versionen/2.0/",
+  "hinweis": "Standardwerte aus deinen Fotos (f 0,111, t 0,185, R 48, Sonne 108°/40° …), Endsamples 32. Kinobalken, Filmkorn, Bloom und Farbsaum entfernt, Regler Kontrast neu. Verfahren v2 schnell (ausgerechnet, Versuch) neben v1. Optik (Farben, Schriften) von der Live-Seite. Lizenzhinweise ergänzt."
+ },
+ {
+  "id": "1.0",
+  "datum": "08.10.2026",
+  "name": "Original",
+  "pfad": "versionen/1.0/",
+  "hinweis": "Ursprüngliche Demo: Monte-Carlo-Volumen-Raytracing (jetzt v1), automatische Qualitätsregelung (Vorschau/Verfeinern), Kino-Nachbearbeitung mit Letterbox, Bedienfeld neben dem Bild."
+ }
+]

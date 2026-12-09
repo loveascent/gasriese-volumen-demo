@@ -137,7 +137,8 @@ async function main() {
       const b = BLOCK[stufe];
       let steuer;
       if (W.verfahren === 3) { modus = 'verfeinern'; const CH = R.CH, bRows = Math.max(8, Math.ceil(rows * CH / rh)); steuer = { modus: 4, row0: bakeCursor, rows: Math.min(bRows, CH - bakeCursor), block: 1, spp: 1, keep: simAn ? 1 - 1 / W.ema : 1, cw: R.CW, ch: CH, bake: !bakeFertig || simAn, bakeReset }; }
-      else if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: 1 };
+      else if (simAn && W.verfahren === 1) steuer = { modus: 2, row0: 0, rows: rh, block: 1, spp: W.sppLive, keep: jetzt - letzteKamera < 300 ? Math.min(0.35, 1 - 1 / W.ema) : 1 - 1 / W.ema };   // live: ganzes Bild je Bild mit sppLive Samples; Mittelung ema (1 = nur dieses Bild)
+      else if (modus === 'vorschau') steuer = { modus: 0, row0: 0, rows: rh, block: b, spp: W.sppV };
       else steuer = { modus: sweep === 0 ? 1 : 2, row0: cursor, rows: Math.min(rows, rh - cursor), block: b, spp: W.spp, keep: simAn ? (jetzt - letzteKamera < 300 ? 0.35 : 1 - 1 / W.ema) : 1 };
       const enc = device.createCommandEncoder();
       R.kodiere(enc, W, ++seed, steuer, arbeitet);
@@ -149,6 +150,7 @@ async function main() {
         bakeReset = false; nurZeigen = false;
         if (bakeFertig && !simAn) { fertig = true; sweep = W.maxS; }
       } else if (arbeitet && W.verfahren === 2) { fertig = true; modus = 'verfeinern'; sweep = W.maxS; }   // v2: ein Durchgang genügt
+      else if (arbeitet && simAn && W.verfahren === 1) { /* live: keine Zeilenregelung, jedes Bild ganz */ }
       else if (arbeitet) {
         regle();
         if (modus === 'verfeinern') {

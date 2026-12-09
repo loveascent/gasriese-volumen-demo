@@ -1,9 +1,16 @@
 [
  {
+  "id": "3.5",
+  "datum": "09.12.2026",
+  "name": "Live: Samples pro Bild einstellbar",
+  "pfad": "",
+  "hinweis": "Live-Simulation (v1) rechnet jetzt jedes Bild ganz, mit Regler „Samples pro Bild (live)“ 1–64 (Standard 4) und „Mittelung live“ (1 = nur das aktuelle Bild). Gemessen auf der 5080: 4 Samples ≈ 61 Bilder/s, 64 Samples ≈ 4,5 Bilder/s. Neu: Regler „Samples beim Drehen (Vorschau)“ 1–16 gegen das Pixelrauschen beim schnellen Drehen."
+ },
+ {
   "id": "3.4",
   "datum": "09.12.2026",
   "name": "Wolkensaum wie im Original",
-  "pfad": "",
+  "pfad": "versionen/3.4/",
   "hinweis": "Fehler behoben: Die Dichte-Konstante war von 0,999999 (Blender, Original) auf 1,0 geändert worden. Das veränderte Wolkensaum, Flauschigkeit und Lichtbrechung sichtbar; jetzt wieder wie im Original 1.0."
  },
  {

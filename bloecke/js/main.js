@@ -52,11 +52,11 @@ async function main() {
   let letzteAenderung = performance.now(), ema = 16.7, tLetzt = performance.now(), nr = 0, sperreBis = 0, letzteSteigerung = -1e9, gut = 0;
   R.setzeKarte(platzhalter(device));
 
-  let reprojNext = false;
+  let reprojNext = false, mitVerlauf = false;
   // art = 'kamera': Verlauf des vorigen Bildes mitnehmen (Reprojektion) und weiter verfeinern, statt von vorn zu beginnen
   const aendere = (art) => {
     letzteAenderung = performance.now(); fertig = false;
-    if (art === 'kamera' && W.verfahren === 1 && R.histOk) { modus = 'verfeinern'; sweep = 1; reprojNext = true; return; }
+    if (art === 'kamera' && W.verfahren === 1 && R.histOk) { modus = 'verfeinern'; sweep = 1; reprojNext = true; mitVerlauf = true; return; }
     modus = 'vorschau'; sweep = 0; cursor = 0;
   };
   async function karte(quelle, name) {
@@ -116,6 +116,8 @@ async function main() {
         }
       }
     } else if (kern) { kern = null; kernBereit = false; R.setzeSim(null); aendere(); }
+    // Kamera steht still: der mitgenommene Verlauf (nur für die Anzeige beim Ziehen) wird verworfen, sonst bliebe sein Gewicht und seine Fehler im Endbild
+    if (mitVerlauf && jetzt - letzteAenderung > RUHE_MS) { mitVerlauf = false; modus = 'verfeinern'; sweep = 0; cursor = 0; fertig = false; }
     if (modus === 'vorschau' && jetzt - letzteAenderung > RUHE_MS) { modus = 'verfeinern'; sweep = 0; cursor = 0; }
     const arbeitet = !fertig;
     if (arbeitet || postDirty) {

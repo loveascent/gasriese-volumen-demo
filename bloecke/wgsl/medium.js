@@ -11,7 +11,7 @@ fn medium(pO: vec3<f32>) -> Medium {
   let r = length(pn);
 
   // --- Atmosphäre: Gradient (Spherical) → ColorRamp (Linear, 0 … Weiß-Position) → Dichte
-  let ga = max(1.0 - r, 0.0);
+  let ga = max(0.999999 - r, 0.0);
   let da = clamp(ga / max(P[8].z, 1e-4), 0.0, 1.0) * P[8].y;
   if (da > 0.0) { m.st += da; m.ss += da * P[9].rgb; }
 
@@ -21,7 +21,7 @@ fn medium(pO: vec3<f32>) -> Medium {
   if (inv < 0.5 && r > rmax) { return m; }
   let C = baseColor(pn);                                                // Image Texture
   let q = mix(pn, pn * C, f);                                           // Mix Color (Multiply, Fac f): A = Object-Koord., B = Textur
-  let g = max(1.0 - length(q), 0.0);                                    // Kugel-Gradient: 1 in der Mitte, 0 ab Abstand 1
+  let g = max(0.999999 - length(q), 0.0);                                    // Kugel-Gradient: 1 in der Mitte, 0 ab Abstand 1
   let gi = mix(g, 1.0 - g, inv);                                        // Invert Color (Fac)
   let dConst = select(0.0, 1.0, gi >= t);                               // ColorRamp (Constant): 0 bis t schwarz, ab t weiß
   let dLin = clamp(gi / max(t, 1e-4), 0.0, 1.0);                        // ColorRamp (Linear): Verlauf schwarz (0) → weiß (t)

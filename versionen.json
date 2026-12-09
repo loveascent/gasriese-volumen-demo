@@ -1,9 +1,16 @@
 [
  {
+  "id": "4.1",
+  "datum": "09.12.2026",
+  "name": "Saturn-Ringe: Fehler behoben, Farben nach Foto",
+  "pfad": "",
+  "hinweis": "Fehler in 4.0 behoben: Der Planet verdeckte die Ringe als glatte Kugel (harte, runde Schnittkante vor der Wolkenhaut). Jetzt zählt die echte Tiefe der Wolkenhaut aus dem Volumen. Ringe: Farben nach deinem Foto (B hell, A mauve, C dunkel, Cassini-Teilung fast schwarz), feinere und kontrastreichere Streifen, Flauschigkeit entlang der Ringe gestreckt statt Flecken. Weiterhin nur v1, Standard aus."
+ },
+ {
   "id": "4.0",
   "datum": "09.12.2026",
-  "name": "Saturn: Ringe & Monde aus Code",
-  "pfad": "",
+  "name": "Saturn: Ringe & Monde aus Code (Fehler: Kugel schneidet Ring)",
+  "pfad": "versionen/4.0/",
   "hinweis": "Neu (Menü „Saturn“, standardmäßig aus, v1 unverändert): Ringe als dünne Volumen-Scheibe mit Rausch-Flauschigkeit, Ringgrenzen/τ/Albedo aus dem NASA-Ringdatenblatt (C, B, Cassini-Teilung, A, Encke- und Keeler-Spalt, F-Ring), Planetenschatten auf den Ringen, Ringschatten auf dem Planeten; sieben große Monde (Mimas bis Iapetus) mit Radius und Albedo (NASA-Satellitendatenblatt) auf Bahnen nach NASA/JPL-Elementen (kreisförmig, Äquatorebene, Phase über „Tag“). Kamera-Entfernung bis 3000. Nur in v1. Gestaltung statt Quelle: B-Ring-Verlauf, Feinstreifen, Farbtöne, Spaltbreiten. Der Planet bleibt die gewählte Karte (Jupiter), keine Saturn-Textur."
  },
  {

@@ -27,13 +27,13 @@ fn ringTau(r: f32) -> f32 {
 }
 // Farbton × Albedo (Einzelstreualbedo) je Ring, Tönung nach dem Foto
 fn ringAlbedo(r: f32) -> vec3<f32> {
-  if (r < 91975.0) { return vec3<f32>(0.30, 0.31, 0.35); }                                       // C: dunkel, 0,12–0,30
-  if (r < 117507.0) { return vec3<f32>(0.62, 0.58, 0.58); }                                      // B: hell, 0,4–0,6
-  if (r < 122340.0) { return vec3<f32>(0.30, 0.28, 0.28); }                                      // Cassini 0,2–0,4
-  return vec3<f32>(0.50, 0.44, 0.44);                                                            // A 0,4–0,6
+  if (r < 91975.0) { return vec3<f32>(0.14, 0.14, 0.17); }                                       // C: dunkel, 0,12–0,30
+  if (r < 117507.0) { return vec3<f32>(0.95, 0.90, 0.92); }                                      // B: hell, 0,4–0,6
+  if (r < 122340.0) { return vec3<f32>(0.10, 0.09, 0.09); }                                      // Cassini 0,2–0,4
+  return vec3<f32>(0.42, 0.33, 0.34);                                                            // A 0,4–0,6
 }
 // Feinstruktur: Ringlets als Rauschen über dem Radius (Gestaltung)
-fn ringFein(r: f32) -> f32 { return clamp(0.45 + 1.1 * (0.6 * ringNoise1(r / 90.0) + 0.3 * ringNoise1(r / 23.0 + 7.0) + 0.1 * ringNoise1(r / 6.0 + 3.0)), 0.0, 2.0); }
+fn ringFein(r: f32) -> f32 { return clamp(0.25 + 1.5 * (0.45 * ringNoise1(r / 140.0) + 0.3 * ringNoise1(r / 31.0 + 7.0) + 0.17 * ringNoise1(r / 9.0 + 3.0) + 0.08 * ringNoise1(r / 2.5 + 5.0)), 0.0, 2.0); }
 
 fn planetSchatten(p: vec3<f32>, sun: vec3<f32>, rp: f32) -> bool {
   let d = dot(p, sun);
@@ -66,14 +66,12 @@ fn mondL0(i: i32) -> f32 {
 }
 
 // Ringe und Monde über dem Planeten-Volumen: Lp = Strahlung des Planeten (trace)
-fn saturnKomposit(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>, Lp: vec3<f32>) -> vec3<f32> {
+fn saturnKomposit(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<function, u32>, Lp: vec3<f32>, tiefe: f32) -> vec3<f32> {
   if (P[15].x < 0.5 && P[15].y < 0.5) { return Lp; }
   let rp = P[6].x * (1.0 - P[6].y); let s = rp / RS_KM;
   let E = P[5].w; let cosS = dot(-sun, rd); let ph = hg(cosS, P[8].w);
   // undurchsichtig: Planetenkugel und Monde
-  var tOp = 1e30; var Lop = Lp;
-  let b = dot(ro, rd); let c = dot(ro, ro) - rp * rp; let dsc = b * b - c;
-  if (dsc > 0.0) { let tp = -b - sqrt(dsc); if (tp > 0.0) { tOp = tp; } }
+  var tOp = tiefe; var Lop = Lp;   // Planet: Tiefe der undurchsichtigen Haut aus dem Volumen selbst (kein Kugel-Ersatz)
   if (P[15].y > 0.5) {
     for (var i = 0; i < 7; i++) {
       let m = monde(i);
@@ -111,11 +109,11 @@ fn saturnKomposit(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<functio
         if (rkm > 74658.0) {
           let tau = ringTau(rkm) * ringFein(rkm) * P[15].w;
           if (tau > 0.0) {
-            let fl = clamp(2.0 * fbm(p * P[16].z, 3.0), 0.0, 2.5);                              // Flauschigkeit: gleiche Rausch-Dichte wie die Wolken
+            let fl = clamp(2.0 * fbm(vec3<f32>(rkm / 250.0, atan2(p.y, p.x) * 2.0, p.z * P[16].z * 3.0), 3.0), 0.0, 2.5);                              // Flauschigkeit: gleiche Rausch-Dichte wie die Wolken
             let st = tau / (2.0 * H) * fl; let a = exp(-st * h);
             let dz = select(p.z + H, H - p.z, sun.z > 0.0) / max(abs(sun.z), 0.02);
             var lit = exp(-st * dz); if (planetSchatten(p, sun, rp)) { lit = 0.0; }
-            let streifen = clamp(0.25 + 0.85 * ringFein(rkm) * ringFein(rkm * 1.7 + 311.0) * 0.8, 0.25, 1.6);   // Helligkeitsstreifen (Gestaltung; τ allein sättigt im B-Ring)
+            let streifen = clamp(0.1 + 0.95 * ringFein(rkm) * ringFein(rkm * 1.7 + 311.0), 0.1, 1.9);   // Helligkeitsstreifen (Gestaltung; τ allein sättigt im B-Ring)
             Lr += Tr * (1.0 - a) * ringAlbedo(rkm) * streifen * P[16].w * ph * E * lit;
             Tr *= a; if (Tr < 0.003) { break; }
           }

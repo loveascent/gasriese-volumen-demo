@@ -39,7 +39,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 3, quelle: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 

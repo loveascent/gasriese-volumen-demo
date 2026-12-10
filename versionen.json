@@ -1,9 +1,16 @@
 [
  {
+  "id": "4.4",
+  "datum": "10.12.2026",
+  "name": "Ringe aus Jupiter-Daten, Menü der Live-Seite 1:1, Startknopf",
+  "pfad": "",
+  "hinweis": "Ringe: Abstände aus Jupiter-Daten gerechnet (innen 1,72 R = Beginn des Hauptrings 123 000 km, NASA/JPL PIA00657; außen 2,76 R = Roche-Grenze für Eisteilchen), Farbe, Deckkraft, Neigung vom Planeten der Live-Seite; rauchiger (Dichte 0,25, Dicke 0,4); Sonne 60°/15°, damit der Planetenschatten die Ringe erreicht (bei 40° reicht er nur 1,56 R weit). Menü: die selbstgebauten Simulationsregler sind weg; Reiter Simulation = echtes Menü der Live-Seite (Planet, Zufallsplanet/Seed, Verfahren, Zeit, Wind, Stürme, Wolkenfarbe, Curl, Partikel, Rechenaufwand, Zwischenspeicher, Speichern, Diagnose; ohne Relief/Licht/Bildrate, die nur die eigene Darstellung der Live-Seite betreffen). Neu: Knopf „Live-Simulation starten“ mit fps-Warnung. Simulation startet mit Flüssigkeit statt Partikel. Änderungstext eingeklappt. Monde repariert: jetzt die Jupiter-Monde (Amalthea, Io, Europa, Ganymed, Kallisto, NASA-Daten) statt Saturn-Monden in falschem Maßstab."
+ },
+ {
   "id": "4.3",
   "datum": "09.12.2026",
   "name": "Kamera wie auf dem Foto, lebendigere Farben, dunklere Milchstraße",
-  "pfad": "",
+  "pfad": "versionen/4.3/",
   "hinweis": "Schnelle Korrektur nach 4.2: Kamera näher und weitwinkliger wie auf deinem Live-Seiten-Foto (Ringe laufen vorn quer vor dem Planeten), Sättigung 1,15 → 1,5 und Atmosphärendichte 0,021 → 0,012 für lebendigere Jupiter-Farben, Milchstraße auf 0,7 gedimmt und gedreht, damit sie dem Planeten nicht die Show stiehlt. Nur Standardwerte geändert, keine Rechenkonstanten."
  },
  {

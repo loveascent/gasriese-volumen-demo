@@ -7,7 +7,7 @@
   const sel = document.createElement('select'); sel.style.cssText = 'width:100%';
   for (const v of liste) sel.add(new Option(`${v.id} · ${v.datum} · ${v.name}${v === liste[0] ? ' (neueste)' : ''}`, v.pfad));
   const akt = liste.find((v) => v.id === id) || liste[0]; sel.value = akt.pfad;
-  const hin = document.createElement('p'); hin.className = 's'; hin.textContent = 'Änderungen dieser Version: ' + akt.hinweis;
+  const hin = document.createElement('details'); hin.style.cssText = 'border:0;padding:0'; const hs = document.createElement('summary'); hs.textContent = 'Änderungen dieser Version'; hs.style.cssText = 'font:12px var(--body);letter-spacing:0;text-transform:none;color:var(--dim)'; const ht = document.createElement('p'); ht.className = 's'; ht.textContent = akt.hinweis; hin.append(hs, ht);   // eingeklappt: kein Textblock im Menü
   sel.onchange = () => { location.href = basis + sel.value; };
   box.append(sel, hin);
   (document.querySelector('#pan h1') || document.body).after(box);

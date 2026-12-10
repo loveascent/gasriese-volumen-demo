@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="version-id" content="4.3">
+<meta name="version-id" content="4.4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="bloecke/css/simmenue.css">
 <title>Gas giant volume demo (WebGPU)</title>
 <style>
   :root { color-scheme:dark; --bg:#07080b; --pan:rgba(16,17,22,0.86); --rand:#2a2a30; --text:#ece4d4; --dim:#9a9384; --akz:#d7a15f; --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace; }
@@ -35,6 +36,10 @@
   .kopf { position:sticky; top:-8px; z-index:2; background:#10131a; display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:4px 0 6px; margin:0 0 2px; border-bottom:1px solid var(--rand); }
   .kopf .n { color:var(--dim); font-size:11px; }
   body.ohnepanel #pan, body.ohnepanel #st { display:none; }
+  .tabs { display:flex; gap:0; margin:4px 0 6px; border:1px solid var(--rand); border-radius:6px; overflow:hidden; }
+  .tabs button { flex:1; border:0; border-radius:0; padding:6px; background:#16171d; color:var(--dim); font:600 13px var(--display); letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+  .tabs button.an { background:var(--akz); color:#1a1208; }
+  #simMenue { padding-top:2px; }
 </style>
 </head>
 <body>
@@ -44,24 +49,16 @@
 <div id="pan">
   <h1>Gasriese · Volumen-Demo</h1>
   <div class="kopf"><button id="reset" data-t="b_reset">↺ Alles zurücksetzen</button><button id="resetKamera" data-t="b_cam">↺ Kamera</button><span class="n" data-t="hint">Doppelklick auf einen Regler = nur diesen zurücksetzen</span><button id="sprache" title="Deutsch / English" style="margin-left:auto">EN</button></div>
-  <p class="s" data-t="intro" data-html>Tech-Demo: Eigenimplementierung eines in einem öffentlichen Blender-Tutorial gezeigten Verfahrens (siehe README). Keine Simulation: Textur → Dichtefeld → Volumen-Rendering, plus Kino-Nachbearbeitung. Ziehen = drehen, Rad = Zoom, H = Bedienfeld ein/aus. Code in Blöcken: <code>bloecke/</code>.</p>
+  <p class="s" data-t="intro">Tech-Demo, Details in der README.</p>
+  <div class="tabs"><button id="tabR" class="an">Render</button><button id="tabS">Simulation (Live-Seite)</button></div>
+  <div id="paneR">
+    <div class="z"><span class="n">Farbquelle</span><select id="quelle"><option value="0">Foto (Standbild)</option><option value="1">Simulation der Live-Seite</option></select></div>
+    <div class="z"><button id="liveStart">▶ Live-Simulation starten</button><span class="n" style="color:#e0a050;font-size:11.5px">⚠ Rechnet jedes Bild neu: deutlich weniger fps, auf Handy/iGPU sehr langsam.</span></div>
 
   <div class="z"><span class="n">Verfahren</span><select id="verfahren"><option value="1">v1 Original · Monte-Carlo-Raytracing</option><option value="3">v3 Licht-Cache (Versuch, sichtbar weicher als v1)</option><option value="2">v2 schnell · ausgerechnet (Handy, Versuch) · 08.12.</option></select></div>
-  <details open><summary>Simulation (Rechenkern der Live-Seite)</summary>
-    <div class="z"><span class="n">Farbquelle</span><select id="quelle"><option value="0">Foto (Standbild)</option><option value="1">Flüssigkeit · Stable Fluids (live)</option><option value="2">Partikel (live)</option></select></div>
-    <div class="z"><span class="n">Rechentakt</span><select id="takt"><option value="60">60 / s</option><option value="30">30 / s</option><option value="20">20 / s</option></select></div>
-    <div class="z"><span class="n">Grafikstufe (Gitter + Partikel)</span><select id="stufe"><option value="0">eigene Werte</option><option value="1">Handy (1024² · 128² · 983 k)</option><option value="2">Standard (768² · 128² · 1,05 M)</option><option value="3">Hoch (2048² · 256² · 983 k)</option><option value="4">Ultra (2560² · 256² · 4,5 M)</option></select></div>
-    <div class="z"><span class="n">Partikelanzahl</span><select id="partikel"><option value="262144">262 144</option><option value="524288">524 288</option><option value="983040">983 040</option><option value="1048576">1 048 576</option><option value="2097152">2 097 152</option><option value="4489216">4 489 216</option></select></div>
-    <div class="z"><span class="n">Farbstoff-Gitter (Auflösung)</span><select id="dyeRes"><option value="256">256²</option><option value="384">384²</option><option value="512">512²</option><option value="768">768²</option><option value="1024">1024²</option><option value="1536">1536²</option><option value="2048">2048²</option></select></div>
-    <div class="z"><span class="n">Geschwindigkeits-Gitter</span><select id="velRes"><option value="64">64²</option><option value="96">96²</option><option value="128">128²</option><option value="192">192²</option><option value="256">256²</option></select></div>
-    <div class="z"><span class="n">Zwischenwerte schätzen</span><select id="zwischen"><option value="0">aus</option><option value="1">an</option></select></div>
-    <div class="z"><span class="n">Farbpflege seltener</span><select id="pflege"><option value="1">aus (jeden Schritt)</option><option value="2">jeden 2.</option><option value="4">jeden 4.</option><option value="8">jeden 8.</option></select></div>
-    <div class="z"><span class="n">Cache: Bindungsgruppen</span><select id="bindung"><option value="0">aus</option><option value="1">an</option></select></div>
-    <div class="z"><span class="n">Schritt auf Bilder verteilen</span><select id="verteilen"><option value="0">aus</option><option value="1">an</option></select></div>
-  </details>
-  <details open><summary>Saturn (Ringe &amp; Monde aus Code)</summary>
+  <details open><summary>Ringe &amp; Monde (aus Code)</summary>
     <div class="z"><span class="n">Ringe</span><select id="ringe"><option value="0">aus</option><option value="1">an</option></select></div>
-    <div class="z"><span class="n">Monde (7 große)</span><select id="monde"><option value="0">aus</option><option value="1">an</option></select></div>
+    <div class="z"><span class="n">Monde (Jupiter: Amalthea, Io, Europa, Ganymed, Kallisto)</span><select id="monde"><option value="0">aus</option><option value="1">an</option></select></div>
     <div id="g_saturn"></div>
   </details>
   <details open><summary>Himmel (Milchstraße &amp; Sterne der Live-Seite)</summary>
@@ -86,7 +83,10 @@
   <details open><summary data-t="sm_kino">Kino-Nachbearbeitung (Zusatz, nicht Teil des Verfahrens)</summary>
     <div id="g_kino"></div></details>
   <details hidden><summary data-t="sm_proc">Prozedural-Parameter (geschätzt)</summary><div id="g_proc"></div></details>
+  </div>
+  <div id="paneS" hidden><div id="simMenue"></div></div>
 </div>
+
 <div id="st">starte …</div>
 <script>
   const umschalten = () => document.body.classList.toggle('ohnepanel');

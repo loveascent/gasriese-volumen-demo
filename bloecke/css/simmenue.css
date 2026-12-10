@@ -1,0 +1,97 @@
+/* Menü der Live-Seite (procedural-planets src/shell.css), nur die Regeln des Reglerpanels; auf #simMenue begrenzt, damit die Demo-Oberfläche unberührt bleibt. */
+:root { --line:#2a2a30; --muted:#9a9384; --accent:#d7a15f; --accent-dim:#6b5234; --focus:#f1c98f; }
+#simMenue .facts-name { font: 13px/1.4 var(--mono); color: var(--text); margin-top: 2px; }
+#simMenue .facts-name span { color: var(--muted); }
+#simMenue .facts {
+  display: grid; grid-template-columns: max-content max-content; gap: 1px 12px; margin: 4px 0 6px; padding: 7px 10px;
+  font: 11.5px/1.4 var(--mono); background: rgba(10, 12, 16, 0.55); border: 1px solid var(--line); border-radius: 6px;
+  width: max-content; max-width: 100%;
+}
+#simMenue .facts dt { color: #8fa6c4; }
+#simMenue .facts dd { margin: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+#simMenue .row .info { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: none; color: #7f8aa0; cursor: pointer; justify-self: start; }
+#simMenue .row .info svg { width: 16px; height: 16px; }
+#simMenue .row .info:hover, #simMenue .row .info:focus-visible { color: var(--accent); }
+.tip {
+  position: fixed; z-index: 20; max-width: 280px; padding: 7px 10px; pointer-events: none;
+  background: #0d0e12; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); font-size: 12.5px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.detail {
+  position: fixed; z-index: 15; left: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px));
+  max-height: 45vh; overflow-y: auto; padding: 12px 14px; box-sizing: border-box;
+  background: rgba(13, 14, 18, 0.95); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--muted); font-size: 13px; line-height: 1.5;
+}
+.detail h3 { margin: 0 24px 6px 0; font: 600 15px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
+.detail .detail-close { position: absolute; top: 8px; right: 8px; padding: 2px 7px; }
+.detail .reset-hint { margin: 8px 0 0; font-size: 12px; }
+#simMenue .fx { display: block; margin-top: 6px; font: 11.5px/1.45 var(--mono); color: #d9c7a6; white-space: normal; }
+#simMenue .note.formula { margin-top: 0; }
+#simMenue details { border-top: 1px solid var(--line); padding-block: 8px 10px; }
+#simMenue summary {
+  cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+  font: 600 15px/1.2 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
+  padding-block: 4px;
+}
+#simMenue summary::-webkit-details-marker { display: none; }
+#simMenue summary::after { content: '+'; font-family: var(--mono); color: var(--muted); }
+#simMenue details[open] > summary::after { content: '–'; }
+#simMenue .note { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+#simMenue .row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 8px; padding-block: 5px;
+}
+#simMenue .row[hidden] { display: none; }
+#simMenue .row label { font-size: 13px; }
+#simMenue .row output { font: 12px var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+#simMenue .row input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); height: 22px; }
+#simMenue .row-select { grid-template-columns: minmax(0, max-content) auto minmax(0, 1.3fr); }
+#simMenue select, #simMenue button {
+  font: 13px var(--body); color: var(--text); background: #1b1c22; border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 8px; min-width: 0;
+}
+#simMenue select { width: 100%; }
+#simMenue .row-toggle label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#simMenue .row-toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+#simMenue .row-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+#simMenue .row-save { display: flex; gap: 8px; align-items: center; }
+#simMenue .row-save input, #simMenue .row-save select { flex: 1; min-width: 0; }
+#simMenue input[type=text] {
+  font: 13px var(--body); color: var(--text); background: #1b1c22; border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 8px;
+}
+#simMenue button:disabled { opacity: 0.45; cursor: default; }
+#simMenue .reset-hint { color: var(--muted); }
+#simMenue .row label { cursor: default; user-select: none; }
+#simMenue .row-file input { grid-column: 1 / -1; width: 100%; font: 12px var(--body); color: var(--muted); }
+#simMenue .row-file input::file-selector-button {
+  font: 13px var(--body); color: var(--text); background: #1b1c22; border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 8px; margin-right: 8px; cursor: pointer;
+}
+#simMenue button { cursor: pointer; }
+#simMenue button:hover { border-color: var(--accent-dim); }
+#simMenue .credits { margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+#simMenue .credits a { color: var(--muted); }
+.detail { bottom: 64px; }
+#simMenue .row.off { opacity: 0.42; }
+#simMenue .row.off input, #simMenue .row.off select { pointer-events: none; }
+#simMenue details.inactive > summary { color: var(--muted); }
+#simMenue .seedrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding-block: 5px; }
+#simMenue .seedrow label { font: 12px var(--mono); color: var(--muted); }
+#simMenue .seedrow input { width: 100%; box-sizing: border-box; font-family: var(--mono); color: var(--accent); }
+#simMenue .panel-search { width: 100%; margin: 4px 0 10px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #16171d; color: inherit; font: inherit; }
+#simMenue .search-hide { display: none !important; }
+#simMenue .facts-more { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; background: rgba(22,23,29,0.7); color: var(--muted); font: 11px var(--mono); cursor: pointer; pointer-events: auto; }
+#simMenue .facts.short { padding: 4px 10px; }
+#simMenue .editor-kopf { margin: 14px 0 2px; padding-top: 8px; border-top: 2px solid var(--accent); font: 600 14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+#simMenue .editor-kopf small { display: block; font: 12px var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); margin-top: 2px; }
+#simMenue #grafik-links details { padding-block: 4px 6px; }
+#simMenue #grafik-links details:first-child { border-top: 0; }
+#simMenue #grafik-links summary { font: 500 11.5px/1.4 var(--mono); letter-spacing: 0.02em; text-transform: none; color: #8fa6c4; padding-block: 3px; }
+#simMenue #grafik-links summary::after { font-size: 11px; }
+#simMenue #grafik-links details[open] > summary { color: var(--text); }
+#simMenue #grafik-links .note { font-size: 11px; margin: 0 0 4px; }
+#simMenue #grafik-links .row { padding-block: 3px; gap: 2px 6px; }
+#simMenue #grafik-links .row label { font-size: 12px; }
+#simMenue #grafik-links select { font-size: 12px; padding: 3px 6px; }
+#simMenue #grafik-links .row input[type=range] { height: 18px; }

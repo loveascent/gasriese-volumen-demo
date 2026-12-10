@@ -36,15 +36,28 @@ async function main() {
 
   const W = neuW();
   // ---- Simulation als Farbquelle (Rechenkern der Live-Seite, bloecke/kern/arghkern.js: gebaut aus procedural-planets src/gas/arghkern.ts) ----
-  let kern = null, kernLaedt = false, kernBereit = false, kernQuelle = 0, kernGitter = '';
-  async function kernStarten(q) {
-    kernLaedt = true; kernBereit = false; kernQuelle = q; kernGitter = W.dyeRes + '/' + W.velRes + '/' + W.partikel;
+  let kern = null, kernLaedt = false, simAktiv = false, letztesPreset = null, simTab = false;
+  // Ringe und Achsneigung des gewählten Planeten der Live-Seite übernehmen (preset.rings, preset.tilt); Jupiter-Vorlage hat keine: dann die Demo-Ringe
+  const linear = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.pow(v / 255, 2.2)); };   // wie hexToLinear der Live-Seite
+  function ringeVomPlaneten(p) {
+    if (p.rings) { const c = linear(p.rings.color); Object.assign(W, { roll: p.tilt, ringe: 1, ringIn: p.rings.inner, ringOut: p.rings.outer, ringOp: p.rings.opacity, ringR: c[0], ringG: c[1], ringB: c[2] }); }
+    else if (p.name === 'Jupiter') Object.assign(W, { roll: 12.8, ringe: 1, ringIn: 1.72, ringOut: 2.757, ringOp: 0.66, ringR: 0.619, ringG: 0.56, ringB: 0.494 });
+    else Object.assign(W, { roll: p.tilt, ringe: 0 });
+    ui?.sync(); aendere();
+  }
+  // Rechenkern der Live-Seite (bloecke/kern/arghkern.js, gebaut aus procedural-planets src/gas/arghkern.ts) mit ihrem vollständigen Menü (kern.menue): Planet, Verfahren, Gitter, Grafik … ohne eigene Regler daneben
+  // Abschnitte des Menüs, die nur die eigene Darstellung der Live-Seite einstellen (Relief, Licht, Bildrate/Hochskalierung): die Demo zeichnet selbst, dort wären es tote Regler
+  const NUR_LIVE_BILD = /^(Relief|Licht und Ansicht|Grafik: Aufl)/;
+  function verbergeUnwirksame() { document.querySelectorAll('#simMenue details').forEach((d) => { if (NUR_LIVE_BILD.test(d.querySelector('summary')?.textContent || '')) d.hidden = true; }); }
+  async function kernStarten() {
+    kernLaedt = true;
     const m = await import('../kern/arghkern.js');
     const k = new m.ArghKern(device, 16, 16); const a = k.app, S = a.S;
-    S.look = q === 2 ? 'particles' : 'dye'; S.eddyStrength = q === 2 ? 1 : 1.5;   // Werte je Darstellung wie reaktion.ts (EDDY_BY_LOOK)
-    if (W.dyeRes !== 768) S.dyeRes = W.dyeRes; if (W.velRes !== 128) S.velRes = W.velRes; if (W.partikel !== S.particles) S.particles = W.partikel;   // vor dem Preset, sonst bleibt der Farbstoff leer (Einheitsbrei)
-    S.preset = 'Jupiter'; a.applyPreset(); if (W.dyeRes !== 768) a.allocDye(); if (W.velRes !== 128) a.allocVel(); a.allocParticles(); a.needsDye = true;
+    S.look = 'dye'; S.eddyStrength = 1.5;   // Flüssigkeit, Wert wie reaktion.ts (EDDY_BY_LOOK)
+    S.preset = 'Jupiter'; a.applyPreset(); a.allocParticles(); a.needsDye = true;
     kern = k; kernLaedt = false;
+    k.menue(document.getElementById('simMenue'));
+    verbergeUnwirksame();
   }
   if (innerWidth < 720) { W.skala = 0.6; }   // Handy: weniger Pixel (v3: Licht-Karte 1024×512)
   let texInfo = '', rw = 0, rh = 0;
@@ -59,7 +72,7 @@ async function main() {
   const aendere = (art) => {
     letzteAenderung = performance.now(); fertig = false;
     if (art === 'kamera' && W.verfahren === 3) { nurZeigen = true; return; }
-    if (art === 'kamera' && kernBereit && W.quelle > 0) { letzteKamera = letzteAenderung; return; }   // live: Mittelung läuft weiter, kein Neustart bei 64 Samples
+    if (art === 'kamera' && kern?.bereit && W.quelle > 0) { letzteKamera = letzteAenderung; return; }   // live: Mittelung läuft weiter, kein Neustart bei 64 Samples
     modus = 'vorschau'; sweep = 0; cursor = 0; bakeCursor = 0; bakeSweep = 0; bakeFertig = false; bakeReset = true;
   };
   async function karte(quelle, name) {
@@ -82,13 +95,21 @@ async function main() {
     groesse,
   });
   new ResizeObserver(groesse).observe(cv);
+  const lb = document.getElementById('liveStart'), qs = document.getElementById('quelle');
+  const lbText = () => { lb.textContent = W.quelle > 0 ? '■ Live-Simulation stoppen' : '▶ Live-Simulation starten'; };
+  lb.onclick = () => { W.quelle = W.quelle > 0 ? 0 : 1; qs.value = W.quelle; lbText(); aendere(); };
+  qs.addEventListener('change', lbText);
+  for (const [id, pane] of [['tabR', 'paneR'], ['tabS', 'paneS']]) document.getElementById(id).onclick = () => {   // zwei getrennte Menüs: Render (Demo) und Simulation (Live-Seite, 1:1)
+    simTab = id === 'tabS';
+    for (const [i2, p2] of [['tabR', 'paneR'], ['tabS', 'paneS']]) { document.getElementById(i2).classList.toggle('an', i2 === id); document.getElementById(p2).hidden = p2 !== pane; }
+  };
   window.__messe = async (n, art) => {   // GPU-Millisekunden je Bild: n Bilder in einem Befehlsstapel; art 'zeigen' (nur Zeichnen), 'backen' (Karte + Zeichnen), 'probe' (v1: ein Sample, ganzes Bild)
     R.gruppen(N.hdr); const enc = device.createCommandEncoder();
     const st = art === 'probe' ? { modus: 2, row0: 0, rows: rh, block: 1, spp: 1 } : { modus: 4, row0: 0, rows: art === 'backen' ? R.CH : 0, block: 1, spp: 1, cw: R.CW, ch: R.CH, bake: art === 'backen' };
     for (let i = 0; i < n; i++) R.kodiere(enc, W, 1000 + i, st, true);
     const t0 = performance.now(); device.queue.submit([enc.finish()]); await device.queue.onSubmittedWorkDone(); return (performance.now() - t0) / n;
   };
-  window.__arg = { kern: () => kern, W, setze: (o) => { Object.assign(W, o); ui.sync(); groesse(); aendere(); }, karte, stand: () => ({ frame: sweep * W.spp, gpuName, texInfo, rw, rh, modus, block: BLOCK[stufe], rows, ema: +ema.toFixed(1), fertig }) };
+  window.__arg = { kern: () => kern, simTab: (an) => { simTab = !!an; }, W, setze: (o) => { Object.assign(W, o); ui.sync(); groesse(); aendere(); }, karte, stand: () => ({ frame: sweep * W.spp, gpuName, texInfo, rw, rh, modus, block: BLOCK[stufe], rows, ema: +ema.toFixed(1), fertig }) };
 
   groesse();
   await karte(KARTEN[W.karte].url, KARTEN[W.karte].name);
@@ -115,21 +136,16 @@ async function main() {
     if (dt < 250 && !document.hidden) ema = ema * 0.88 + dt * 0.12;
     let simAn = false;
     if (W.cacheB !== R.CW) { R.setzeCache(W.cacheB); aendere(); }
-    if (W.quelle > 0) {
-      if (kern && kernGitter !== W.dyeRes + '/' + W.velRes + '/' + W.partikel && !kernLaedt) { kern = null; }
-      if ((!kern || kernQuelle !== W.quelle) && !kernLaedt) kernStarten(W.quelle);
-      else if (kern && kernQuelle === W.quelle) {
-        const S = kern.app.S;
-        S.fxSimRate = String(W.takt); S.fxSimSplit = !!W.verteilen; S.fxSimInterp = !!W.zwischen;
-        if (S.fxCare !== String(W.pflege)) { S.fxCare = String(W.pflege); kern.app.buildPipes(S.seamless); }
-        if (S.fxBind !== !!W.bindung) { S.fxBind = !!W.bindung; kern.app.bindungen = undefined; }
-        if (kernBereit || kern.vorrechnen(8)) {
-          kernBereit = true; simAn = true;
-          R.setzeSim(kern.schritt(Math.min(dt, 100) / 1000).cube);
-          fertig = false; if (modus !== 'verfeinern') { modus = 'verfeinern'; sweep = 1; cursor = 0; } sweep = Math.max(sweep, 1);
-        }
+    if (!kern && !kernLaedt && (W.quelle > 0 || simTab)) kernStarten();
+    if (kern && W.quelle > 0) {
+      if (kern.app.preset !== letztesPreset) { letztesPreset = kern.app.preset; ringeVomPlaneten(letztesPreset); }
+      kern.pruefeNeustart();   // Menü hat neu gestartet (Planet, Gitter …): wieder vorrechnen
+      if (kern.bereit || kern.vorrechnen(8)) {
+        simAn = true; simAktiv = true;
+        R.setzeSim(kern.schritt(Math.min(dt, 100) / 1000).cube);
+        fertig = false; if (modus !== 'verfeinern') { modus = 'verfeinern'; sweep = 1; cursor = 0; } sweep = Math.max(sweep, 1);
       }
-    } else if (kern) { kern = null; kernBereit = false; R.setzeSim(null); aendere(); }
+    } else if (simAktiv) { simAktiv = false; R.setzeSim(null); aendere(); }
     if (modus === 'vorschau' && jetzt - letzteAenderung > RUHE_MS) { modus = 'verfeinern'; sweep = 0; cursor = 0; }
     const arbeitet = !fertig;
     if (arbeitet || postDirty) {
@@ -161,7 +177,7 @@ async function main() {
       postDirty = false;
     }
     const pct = Math.min(100, Math.round(((sweep + cursor / rh) * W.spp / W.maxS) * 100));
-    const was = W.verfahren === 3 && !simAn ? (bakeFertig ? 'Licht-Cache fertig' : `Licht-Cache ${Math.round(100 * (bakeSweep + bakeCursor / R.CH) / W.maxS)}%`) : W.quelle > 0 ? (simAn ? `live · ${['', 'Flüssigkeit', 'Partikel'][W.quelle]}` : 'Simulation: Vorrechnen …') : modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
+    const was = W.verfahren === 3 && !simAn ? (bakeFertig ? 'Licht-Cache fertig' : `Licht-Cache ${Math.round(100 * (bakeSweep + bakeCursor / R.CH) / W.maxS)}%`) : W.quelle > 0 ? (simAn ? 'live · Simulation der Live-Seite' : 'Simulation: Vorrechnen …') : modus === 'vorschau' ? `${tr('st_prev', 'Vorschau')} 1/${BLOCK[stufe]}` : fertig ? tr('st_done', 'fertig') : `${tr('st_refine', 'Verfeinern')} ${pct}%`;
     st.textContent = `${gpuName} · ${rw}×${rh} · ${was} · ${ema.toFixed(0)} ms · ${tr('st_samples', 'Samples')} ${Math.min(sweep * W.spp, W.maxS)}/${W.maxS} · ${texInfo}` + (maybeIgpu && ema > 30 ? ' · ' + tr('st_gpu', 'Tipp: läuft vermutlich auf der integrierten Grafik – Chrome in den Windows-Grafikeinstellungen auf „Hohe Leistung“ stellen') : '');
     requestAnimationFrame(bild);
   }

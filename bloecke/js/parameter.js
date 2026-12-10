@@ -18,19 +18,19 @@ export const SPEC = [
   ['g_atm', 'Farbe G', 'atmG', 0, 1, 0.01, 0.75, ''],
   ['g_atm', 'Farbe B', 'atmB', 0, 1, 0.01, 0.7, ''],
   ['g_licht', 'Sonne Stärke (W/m²)', 'sunS', 0, 40, 0.5, 10.5, ''],
-  ['g_licht', 'Sonne Azimut', 'sunAz', 0, 360, 1, 108, '°'],
-  ['g_licht', 'Sonne Höhe', 'sunEl', -90, 90, 1, 40, '°'],
+  ['g_licht', 'Sonne Azimut', 'sunAz', 0, 360, 1, 60, '°'],
+  ['g_licht', 'Sonne Höhe', 'sunEl', -90, 90, 1, 15, '°'],
   ['g_licht', 'Belichtung', 'expo', 0.1, 8, 0.05, 1.3, '', 'post'],
-  ['g_licht', 'Kamera Entfernung', 'dist', 80, 3000, 1, 175, ''],
+  ['g_licht', 'Kamera Entfernung', 'dist', 80, 3000, 1, 200, ''],
   ['g_licht', 'Bildwinkel', 'fov', 5, 90, 1, 32, '°'],
   ['g_licht', 'Schrittweite (Szenen-Einh.)', 'schritt', 0.05, 2, 0.01, 0.49, ''],
-  ['g_saturn', 'Ringdicke (halbe, Szene)', 'ringH', 0.05, 3, 0.05, 0.15, ''],
-  ['g_saturn', 'Ring-Dichte (× τ)', 'ringTau', 0.2, 3, 0.05, 1, ''],
-  ['g_saturn', 'Ring-Helligkeit (×)', 'ringHell', 0.2, 4, 0.05, 2, ''],
-  ['g_saturn', 'Ring-Flauschigkeit (Rauschfrequenz)', 'flausch', 0.05, 1.5, 0.05, 0.4, ''],
+  ['g_saturn', 'Ringdicke (halbe, Szene)', 'ringH', 0.02, 3, 0.01, 0.4, ''],
+  ['g_saturn', 'Ring-Dichte (× τ)', 'ringTau', 0.05, 3, 0.05, 0.25, ''],
+  ['g_saturn', 'Ring-Helligkeit (×)', 'ringHell', 0.2, 4, 0.05, 0.6, ''],
+  ['g_saturn', 'Ring-Flauschigkeit (Rauschfrequenz)', 'flausch', 0.05, 1.5, 0.05, 0.25, ''],
   ['g_saturn', 'Tag (0 = 01.01.2000, Mondphasen)', 'tag', 0, 400, 0.1, 0, ''],
   ['g_saturn', 'Mondgröße (× real)', 'mondSkala', 1, 50, 1, 1, ''],
-  ['g_himmel', 'Milchstraße (Helligkeit, 0 = aus)', 'himmelHell', 0, 4, 0.05, 0.7, ''],
+  ['g_himmel', 'Milchstraße (Helligkeit, 0 = aus)', 'himmelHell', 0, 4, 0.05, 0.4, ''],
   ['g_himmel', 'Milchstraße drehen (°)', 'himmelDreh', 0, 360, 1, 150, ''],
   ['g_himmel', 'Milchstraße kippen (°)', 'himmelNeig', -90, 90, 1, 0, ''],
   ['g_himmel', 'Sterne (Himmel der Live-Seite)', 'himmelSterne', 0, 3, 0.05, 1, ''],
@@ -55,7 +55,7 @@ export const SPEC = [
   ['g_kino', 'Sterne', 'sterne', 0, 1.5, 0.05, 1.5, '', 'post'],
 ];
 export const STD = Object.fromEntries(SPEC.map((s) => [s[2], s[6]]));
-export const NEBEN = { yaw: 0.25, pitch: 0.2, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, ringe: 0, monde: 0, cacheB: 2048, dyeRes: 768, velRes: 128, partikel: 1048576, zwischen: 0, pflege: 1, bindung: 0, stufe: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
+export const NEBEN = { yaw: 0.25, pitch: 0.12, modus: 0, zentriert: 1, rampe: 0, format: 0, karte: 0, verfahren: 1, quelle: 0, ringe: 1, monde: 0, planet: 0, seedHex: 'bbd9b453', ringIn: 1.72, ringOut: 2.757, ringOp: 0.66, ringR: 0.619, ringG: 0.56, ringB: 0.494, roll: 12.8, /* Ringe + Neigung: Planet Zufall #bbd9b453 der Live-Seite */ cacheB: 2048, dyeRes: 768, velRes: 128, partikel: 1048576, zwischen: 0, pflege: 1, bindung: 0, stufe: 0, takt: 60, verteilen: 0, bloom: 0, bloomS: 0.1, korn: 0, chroma: 0 };
 export const neuW = () => ({ ...STD, ...NEBEN });
 export const IST_POST = new Set(SPEC.filter((s) => s[8] === 'post').map((s) => s[2]));
 
@@ -73,11 +73,12 @@ export function schreibeP(W, rw, rh, seed, st) {
   const cp = Math.cos(W.pitch), sp = Math.sin(W.pitch);
   const pos = [W.dist * Math.sin(W.yaw) * cp, -W.dist * Math.cos(W.yaw) * cp, W.dist * sp];
   const fwd = norm(pos.map((x) => -x));
-  const right = norm(kreuz(fwd, [0, 0, 1])); const up = kreuz(right, fwd);
+  let right = norm(kreuz(fwd, [0, 0, 1])); let up = kreuz(right, fwd);
+  { const rr = W.roll * Math.PI / 180, c = Math.cos(rr), s = Math.sin(rr); const r0 = right, u0 = up; right = r0.map((x, i) => x * c - u0[i] * s); up = r0.map((x, i) => x * s + u0[i] * c); }   // Achsneigung des Planeten (Live-Seite) = Rollen der Kamera
   const az = W.sunAz * Math.PI / 180, el = W.sunEl * Math.PI / 180;
   const sun = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)];
   const asp = rw / rh, tf = Math.tan(W.fov * Math.PI / 360) * (asp < 1 ? 1 / asp : 1);   // Hochformat: Bildwinkel gilt für die schmale Seite, Planet wird nicht abgeschnitten
-  const u = new Float32Array(76);
+  const u = new Float32Array(80);
   u.set([rw, rh, seed, st.spp], 0);
   u.set([...pos, tf], 4);
   u.set([...right, W.modus], 8);
@@ -96,7 +97,8 @@ export function schreibeP(W, rw, rh, seed, st) {
   u.set([W.ringe, W.monde, W.ringH, W.ringTau], 60);
   u.set([W.tag, W.mondSkala, W.flausch, W.ringHell], 64);
   u.set([W.himmelHell > 0 ? (st.himmelN ?? 0) : 0, W.himmelDreh * Math.PI / 180, W.himmelNeig * Math.PI / 180, W.himmelHell], 68);
-  u.set([W.himmelSterne, 0, 0, 0], 72);
+  u.set([W.himmelSterne, W.ringIn, W.ringOut, W.ringOp], 72);
+  u.set([W.ringR, W.ringG, W.ringB, 0.6], 76);
   return u;
 }
 // Kino-Uniform Q (4 vec4)

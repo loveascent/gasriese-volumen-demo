@@ -1,4 +1,4 @@
-// Block Saturn: Ringe (dünne Scheibe als Volumen, Dichte-Rauschen = gleiche „Flauschigkeit“ wie die Wolken) und die fünf inneren Jupiter-Monde, alles aus Code, ohne Bild.
+// Block Saturn: Ringe (dünne Scheibe als Volumen, Dichte-Rauschen = gleiche „Flauschigkeit“ wie die Wolken) und die acht inneren Jupiter-Monde (Wikipedia „Moons of Jupiter“), alles aus Code, ohne Bild.
 // Maßstab: Planetenradius der Szene rp = R·(1−t) entspricht 71 492 km (Jupiter-Äquatorradius); alle Radien/Bahnen in km × (rp / 71 492).
 // Quellen:
 //  · Ringe: Dichteprofil, Lücken, Feinstruktur (Ringfäden) und Farbe 1:1 aus der Live-Seite: procedural-planets src/gas/shader/ringe.ts (ringDensity) und
@@ -7,7 +7,7 @@
 //    Außenkante = Roche-Grenze für Eisteilchen d = 2,44 R (ρ_Planet/ρ_Eis)^(1/3) = 2,44 × (1,326/0,92)^(1/3) = 2,76 R ≈ 197 000 km
 //    (Formel: Roche 1849; Saturn-Gegenprobe: 2,44 × (0,687/0,92)^(1/3) = 2,21 R, Saturns A-Ring endet bei 2,27 R). ρ_Eis 0,92 ist eine Annahme.
 //    Neu ist nur die Darstellung als dünnes Volumen (Dicke + Flauschigkeit wie die Wolken) statt flacher Scheibe.
-//  · Monde (Amalthea, Io, Europa, Ganymed, Kallisto): Radius, Albedo, Bahnhalbachse a, Umlaufzeit P aus NASA NSSDC „Jovian Satellite Fact Sheet“. Anfangsphasen sind frei gewählt (verteilt, keine Ephemeride); Bahnen kreisförmig in der Äquatorebene.
+//  · Monde: Namen, mittlere Durchmesser, Bahnhalbachsen a, Umlaufzeiten P aus Wikipedia „Moons of Jupiter“ (Tabelle, Metis bis Kallisto); Albedo aus den Infoboxen der Monde (aus dem Gedächtnis, nicht erneut geprüft). Farben nach dem Aussehen laut Wikipedia. Oberfläche: Krater der Live-Seite (mondkrater.js). Anfangsphasen frei verteilt; Bahnen kreisförmig in der Äquatorebene.
 //  · Streuung der dünnen Scheibe: Einfachstreuung der planparallelen Schicht (Chandrasekhar 1960); Schatten des Planeten als Zylinder.
 export const WGSL_SATURN = /* wgsl */`
 const RS_KM = 71492.0;   // Jupiter-Äquatorradius (NASA Jupiter Fact Sheet)
@@ -53,17 +53,34 @@ fn ringSunTau(p: vec3<f32>, sun: vec3<f32>) -> f32 {
   return -log(max(1.0 - 0.85 * dd, 0.05)) * P[15].w / abs(sun.z);   // Live-Seite: Licht × (1 − 0,85·Dichte)
 }
 
-fn monde(i: i32) -> vec4<f32> {   // Jupiter-Monde (NASA Jovian Satellite Fact Sheet): (a [km], Radius [km], Albedo, P [d])
+fn monde(i: i32) -> vec4<f32> {   // Wikipedia „Moons of Jupiter“: (a [km], Radius = mittlerer Durchmesser/2 [km], Albedo (Fakten-/Infobox-Werte), P [d])
   switch (i) {
-    case 0: { return vec4<f32>(181400.0, 83.5, 0.09, 0.498179); }      // Amalthea
-    case 1: { return vec4<f32>(421800.0, 1821.6, 0.63, 1.769138); }    // Io
-    case 2: { return vec4<f32>(671100.0, 1560.8, 0.67, 3.551181); }    // Europa
-    case 3: { return vec4<f32>(1070400.0, 2631.2, 0.43, 7.154553); }   // Ganymed
-    default: { return vec4<f32>(1882700.0, 2410.3, 0.22, 16.689017); } // Kallisto
+    case 0: { return vec4<f32>(128000.0, 21.5, 0.06, 0.2959); }     // Metis
+    case 1: { return vec4<f32>(129000.0, 8.2, 0.10, 0.2994); }      // Adrastea
+    case 2: { return vec4<f32>(181366.0, 83.5, 0.09, 0.4990); }     // Amalthea
+    case 3: { return vec4<f32>(221889.0, 49.3, 0.047, 0.6753); }    // Thebe
+    case 4: { return vec4<f32>(421700.0, 1821.3, 0.63, 1.7693); }   // Io
+    case 5: { return vec4<f32>(670900.0, 1560.8, 0.67, 3.5504); }   // Europa
+    case 6: { return vec4<f32>(1070400.0, 2634.1, 0.43, 7.1556); }  // Ganymed
+    default: { return vec4<f32>(1882700.0, 2410.3, 0.22, 16.690); } // Kallisto
   }
 }
 fn mondL0(i: i32) -> f32 {
-  switch (i) { case 0: { return 40.0; } case 1: { return 200.0; } case 2: { return 285.0; } case 3: { return 120.0; } default: { return 330.0; } }
+  switch (i) { case 0: { return 20.0; } case 1: { return 250.0; } case 2: { return 40.0; } case 3: { return 300.0; } case 4: { return 200.0; } case 5: { return 285.0; } case 6: { return 120.0; } default: { return 330.0; } }
+}
+// Oberflächenfarbe nach dem Aussehen laut Wikipedia: Io gelb/orange (Schwefel), Europa weißes Eis mit rotbraunen Linien, Ganymed grau-braun mit hellen Flecken,
+// Kallisto dunkel braungrau, Amalthea tiefrot, Thebe rötlich, Metis/Adrastea dunkelgrau. n = Punkt auf der Einheitskugel des Mondes
+fn mondFarbe(i: i32, n: vec3<f32>) -> vec3<f32> {
+  let f = fbm(n * 3.0 + vec3<f32>(f32(i) * 7.3, 1.0, 2.0), 4.0);
+  switch (i) {
+    case 4: { return mix(vec3<f32>(0.95, 0.70, 0.18), vec3<f32>(0.78, 0.33, 0.08), smoothstep(0.45, 0.8, f)) * mix(1.0, 0.45, step(0.82, f)); }
+    case 5: { let l = abs(fbm(n * 5.0 + vec3<f32>(3.0, 8.0, 1.0), 3.0) - 0.5); return mix(vec3<f32>(0.62, 0.38, 0.26), vec3<f32>(0.90, 0.88, 0.82), smoothstep(0.0, 0.05, l)); }
+    case 6: { return mix(vec3<f32>(0.40, 0.36, 0.32), vec3<f32>(0.72, 0.70, 0.66), smoothstep(0.4, 0.7, f)); }
+    case 7: { return mix(vec3<f32>(0.20, 0.17, 0.15), vec3<f32>(0.34, 0.31, 0.28), f); }
+    case 2: { return vec3<f32>(0.42, 0.17, 0.10) * (0.8 + 0.4 * f); }
+    case 3: { return vec3<f32>(0.30, 0.17, 0.12) * (0.8 + 0.4 * f); }
+    default: { return vec3<f32>(0.30, 0.25, 0.22) * (0.8 + 0.4 * f); }
+  }
 }
 
 // Ringe und Monde über dem Planeten-Volumen: Lp = Strahlung des Planeten (trace)
@@ -74,7 +91,7 @@ fn saturnKomposit(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<functio
   // undurchsichtig: Planetenkugel und Monde
   var tOp = tiefe; var Lop = Lp + bg;   // Planet: Tiefe der undurchsichtigen Haut aus dem Volumen selbst (kein Kugel-Ersatz)
   if (P[15].y > 0.5) {
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 8; i++) {
       let m = monde(i);
       let lam = radians(mondL0(i) + 360.0 * P[16].x / m.w);
       let pos = vec3<f32>(cos(lam), sin(lam), 0.0) * m.x * s;
@@ -84,8 +101,10 @@ fn saturnKomposit(ro: vec3<f32>, rd: vec3<f32>, sun: vec3<f32>, rng: ptr<functio
         let tm = -bm - sqrt(dm);
         if (tm > 0.0 && tm < tOp) {
           tOp = tm; let hp = ro + rd * tm; let n = normalize(hp - pos);
-          let mu0 = max(dot(n, sun), 0.0); let mu = max(dot(n, -rd), 1e-3);
-          var alb = vec3<f32>(m.z);
+          let kr = kraterAlle(n, 0.3, f32(i) * 13.0 + 1.0);                                       // Krater der Live-Seite (Höhe + Gradient auf der Kugel)
+          let g = kr.yzw * REL_E; let nk = normalize(n - (g - dot(g, n) * n) * 6.0);              // Kratersteigung (×6: bei Mondgröße sonst kaum sichtbar)
+          let mu0 = max(dot(nk, sun), 0.0); let mu = max(dot(nk, -rd), 1e-3);
+          let alb = mondFarbe(i, n) * (1.0 + 0.25 * clamp(kr.x, -1.0, 1.0));
           var lit = 1.0; if (planetSchatten(hp, sun, rp)) { lit = 0.0; }
           Lop = alb * E * ph * 2.0 * mu0 / (mu0 + mu) * lit;                                     // Lommel–Seeliger wie v2
         }

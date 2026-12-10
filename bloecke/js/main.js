@@ -95,6 +95,7 @@ async function main() {
     groesse,
   });
   new ResizeObserver(groesse).observe(cv);
+  document.getElementById('mondeBild').onclick = () => { Object.assign(W, { monde: 1, mondSkala: 12, dist: 650 }); ui.sync(); aendere(); };   // Monde sind bei Standardkamera außerhalb des Bildes und bei Echtgröße nur Punkte
   const lb = document.getElementById('liveStart'), qs = document.getElementById('quelle');
   const lbText = () => { lb.textContent = W.quelle > 0 ? '■ Live-Simulation stoppen' : '▶ Live-Simulation starten'; };
   lb.onclick = () => { W.quelle = W.quelle > 0 ? 0 : 1; qs.value = W.quelle; lbText(); aendere(); };

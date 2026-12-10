@@ -7,6 +7,7 @@ import { WGSL_FARBE } from '../wgsl/farbe.js';
 import { WGSL_MEDIUM } from '../wgsl/medium.js';
 import { WGSL_LICHT } from '../wgsl/licht.js';
 import { WGSL_SATURN } from '../wgsl/saturn.js';
+import { WGSL_MONDKRATER } from '../wgsl/mondkrater.js';
 import { WGSL_RECHNEN_KERN } from '../wgsl/rechnen.js';
 import { WGSL_HDR } from '../wgsl/hdr.js';
 import { WGSL_SCHNELL_KERN } from '../wgsl/schnell.js';
@@ -14,14 +15,14 @@ import { WGSL_CACHE_KERN } from '../wgsl/cache.js';
 import { schreibeP, schreibeQ } from './parameter.js';
 import { Sky, SKY_DRAW_WGSL } from './himmel.js';
 
-export const RECHEN_CODE = [WGSL_P, WGSL_KOPF, SKY_DRAW_WGSL, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_RECHNEN_KERN].join('\n');
-export const SCHNELL_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_SCHNELL_KERN].join('\n');
+export const RECHEN_CODE = [WGSL_P, WGSL_KOPF, SKY_DRAW_WGSL, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_MONDKRATER, WGSL_SATURN, WGSL_RECHNEN_KERN].join('\n');
+export const SCHNELL_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_MONDKRATER, WGSL_SATURN, WGSL_SCHNELL_KERN].join('\n');
 // Simulation als Farbquelle: dieselben Shader, nur die Foto-Karte (texture_2d, Kugelprojektion) durch die Würfelkarte des Farbstoffs ersetzt.
 // Richtung Demo → Würfelkarte der Live-Seite: (y, z, x) (Demo z oben, Live-Seite y oben; Zuordnung aus procedural-planets src/gas/original/farbe.ts übernommen).
 const zuSim = (code) => code
   .replace('var tex: texture_2d<f32>;', 'var tex: texture_cube<f32>;')
   .replace(/fn texSphere\([\s\S]*?\n\}\n/, 'fn texSphere(p: vec3<f32>) -> vec3<f32> { let n = p / max(length(p), 1e-12); return textureSampleLevel(tex, smp, vec3<f32>(n.y, n.z, n.x), 0.0).rgb; }\n');
-export const CACHE_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_SATURN, WGSL_CACHE_KERN].join('\n');
+export const CACHE_CODE = [WGSL_P, WGSL_KOPF, WGSL_ZUFALL, WGSL_RAUSCHEN, WGSL_FARBE, WGSL_MEDIUM, WGSL_LICHT, WGSL_MONDKRATER, WGSL_SATURN, WGSL_CACHE_KERN].join('\n');
 export const HDR_CODE = [WGSL_P, WGSL_Q, WGSL_HDR].join('\n');
 
 export class Renderer {
